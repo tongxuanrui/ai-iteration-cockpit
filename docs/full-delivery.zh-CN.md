@@ -1,0 +1,61 @@
+# 完整交付编排
+
+[English](full-delivery.md) · [多仓库切片计划契约](../spec/full-plan.schema.json)
+
+## 先跑离线示例
+
+~~~powershell
+python -m delivery_orchestrator demo --full --ui --fail-first
+~~~
+
+示例是一个虚构的 WMS 库位盘点迭代，覆盖仓储服务和仓储操作台两个代码仓库。先决定如何处理盘点差异，再走方案修订、切片 SOP、测试合入、构建与部署核验、发布和生产签收。网页的待拍板里选答案并确认。开启 `--fail-first` 时，有一个自动验收用例需要重试，一个人工用例需要填写核验结果。生产签收也需要填写证据。终端会显示迭代编号，重启时用 `serve 迭代编号` 恢复。
+
+## 接自己的仓库
+
+~~~powershell
+python -m delivery_orchestrator init project-setup --full
+python -m delivery_orchestrator run --config project-setup/delivery.json --requirement project-setup/requirement.md --title "我的迭代" --ui
+~~~
+
+生成后先编辑配置，再运行第二条。配置版本为 `schema: 2`。把每个仓库的本地路径、开发基线、测试目标分支、发布目标分支填入 `repositories`，再填写执行器和切片验收命令。脚手架自带文件适配器，可以先编辑 `outline.md`、`questions.json`、`design.md` 和 `plan.example.json` 来导入团队已有方案，工具跑通后可换成模型驱动的命令或插件。按团队习惯调整 `workflow.slice_sop` 和授权代办策略。仓库登记与 SOP 连同需求、初始分支提交固定在本次迭代。模型生成的计划只能引用已登记仓库。
+
+`plan.example.json` 是规划工具应返回的示例。切片可以覆盖多个仓库，同一个切片的两个仓库分别产生执行单元。切片之间的 `needs` 等待前置切片的全部单元完成。同仓库的后置切片继承依赖链上的提交。跨仓库代码按各自依赖顺序集成，各仓库独立生成候选提交。
+
+默认 `forge.kind=local` 用于本地核对候选提交和流程。GitHub 交付可设为 `{"kind":"github","repository":"OWNER/REPO"}`，需安装并认证 GitHub CLI，配置 Git HTTPS 认证，使用分开的测试和发布目标分支。框架创建 PR 并观察人工合入状态，保留候选提交和实际合入提交。其他代码托管可通过结构化插件接入。多仓库对外操作逐仓持久化，重试按迭代、环境、仓库和候选提交对账。
+
+构建、部署和功能验收默认读取 `evidence` 目录下对应的结构化报告。仓库的 CI 或验收工具可以输出这些文件，字段见下面的表。报告尚未生成时会持续等待，已有报告仍必须匹配本轮所有候选提交。需要直接查询远端时，换成命令或插件适配器。
+
+## 结构化适配器
+
+命令适配器从标准输入读取 JSON，在标准输出返回一个 JSON 对象。Python 插件用 `{"kind":"plugin","factory":"module:factory","options":{}}` 接入，工厂返回具有 `run_stage(request)` 的对象。请求包含阶段、需求、已有技术方案、答复、项目基线、候选提交、已建请求和身份链。标准错误交给接入工具自行管理。
+
+| 阶段 | 应返回的字段 |
+| --- | --- |
+| `outline` | `content`，可选 `questions`。用问题的编号、标题和选项提交待拍板。 |
+| `design` | `content`。可读取 `answers` 与 `prior_design` 完成修订。网页可下载方案，审核阶段可导入新的 UTF-8 Markdown。 |
+| `plan` | `plan`，结构见 `plan.example.json`。高风险切片有单独人工门禁。 |
+| `build_check`、`deploy_check` | `status` 为 `waiting`、`passed` 或 `failed`，`versions` 为按仓库报告实际核对过的候选提交，`evidence` 记录检查来源。请求里的 `merges` 提供实际合入提交或本地确认回执。 |
+| `acceptance` | 同上，并提供 `cases`，其中每项含 `id` 和 `status`。用例状态为 `passed`、`failed` 或 `manual`。失败项即使登记延后也继续阻塞发布，直到新报告通过。人工确认需要填写证据。 |
+| `test_request` / `release_request` | 由托管插件实现。返回 `status: "ready"`、`commit`、`reference`，可选 `url`。先按 `idempotency_key` 对账，避免重复创建。 |
+| `test_merge` / `release_merge` | 返回相同 `commit` 和 `waiting` 或 `merged`。已合入时可记录 `merge_commit`。 |
+| `patrol` | 可选巡检插件返回 `questions`。通过 `workflow.patrol` 配置，等待外部证据期间按间隔发起只读检查。 |
+
+待拍板问题示例：
+
+~~~json
+{"id":"language","title":"指南需要支持哪种语言？","options":{"en":"英文","zh":"中文","both":"中英双语"}}
+~~~
+
+### 切片 SOP 与执行器
+
+SOP 内的 `prepare → execute → verify → commit` 是交付顺序。可在其中插入 `{ "id": "team-review", "kind": "manual", "title": "核对切片结果" }`，或 `kind: "check"` 并配置结构化 `adapter`。切片验收通过后，再次检查改动的指纹，确认提交内容与验收时一致。
+
+普通命令执行器从标准输入收到任务文本。需要回传问题、保留执行器会话时，可改用 `{"kind":"structured","driver":{"kind":"command","command":[...]}}`。这个适配器收到 `slice_sop` 请求，含 `workspace`、`scopes`、`task`、`session` 和完整身份链。它可以返回 `status: "waiting"`、`session`、`questions`。答复后框架把同一会话标识和答复交回适配器。完成时返回 `status: "passed"`。切片记录、人工问题和提交都关联到迭代、交付、仓库、切片、SOP、步骤、执行尝试、分支和提交。
+
+### 人工授权与恢复
+
+可选代办动作包括冻结切片计划、创建测试请求、创建发布请求。代办记录指向既有人工批准。高风险计划、测试与发布实际合入、生产签收由人工处理。发布前核对完整验收版本图和延后项。默认单人本地操作，操作者身份记为本机操作人。
+
+打开 `serve 迭代编号` 时服务会持续核对外部状态。只用终端也可运行 `watch 迭代编号`，用 `status` 看卡片，再用 `answer 迭代编号 卡片编号 审批对象指纹 选项 --note "证据"` 答复。用 `pause` 和 `resume` 控制新的工作。已启动的外部调用可能先完成，恢复时沿持久化记录继续。进程中断的本地切片由操作者重试，使用新的尝试和工作区。对外动作适配器要按稳定操作编号对账。
+
+适配器凭据通过工具自身的凭据存储或环境变量提供。本地运行数据含需求、证据、答复和提交副本，应使用与项目匹配的访问权限。

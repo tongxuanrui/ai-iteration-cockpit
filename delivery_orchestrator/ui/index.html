@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Iteration Cockpit</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/pipeline.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="rail">
+    <a class="brand" href="#overview">
+      <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong data-label="brand">AI Iteration Cockpit</strong><small data-label="workspace">Iteration workspace</small></span>
+    </a>
+    <nav id="navigation" aria-label="Workspace sections">
+      <a href="#overview" aria-current="location"><span aria-hidden="true">▦</span><span data-label="overview">Overview</span></a>
+      <a href="#decisions"><span aria-hidden="true">◇</span><span data-label="decisions">Decisions</span><span id="nav-attention" class="nav-count" hidden></span></a>
+      <a href="#slice-board"><span aria-hidden="true">≡</span><span data-label="slices">Slice orchestration</span></a>
+      <a href="#candidate-panel"><span aria-hidden="true">⊙</span><span data-label="evidence">Candidate evidence</span></a>
+      <a id="nav-design" href="#design-panel" hidden><span aria-hidden="true">▤</span><span id="nav-design-label">Design</span></a>
+      <a href="#activity"><span aria-hidden="true">≋</span><span data-label="activity">Activity</span></a>
+    </nav>
+  </aside>
+
+  <main id="overview">
+    <header class="topbar">
+      <p data-label="cockpit">Iteration cockpit</p>
+      <div class="topbar-controls">
+        <span class="mode"><span aria-hidden="true"></span><span id="mode"></span></span>
+        <button class="locale" id="pipeline-control" type="button" hidden></button>
+        <button class="locale" id="locale" type="button" aria-label="Switch language">中文</button>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-content">
+        <span id="status" class="status" role="status">Connecting</span>
+        <h1 id="title" data-label="waiting">Loading iteration</h1>
+        <div class="iteration"><span data-label="iterationId">Iteration ID</span><code id="iteration">—</code></div>
+      </div>
+      <dl class="metrics">
+        <div><dt data-label="planned">Planned slices</dt><dd id="metric-planned">—</dd></div>
+        <div><dt data-label="finished">Completed</dt><dd id="metric-finished">—</dd></div>
+        <div><dt data-label="requiresAction">Needs action</dt><dd id="metric-action">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="workflow" aria-labelledby="workflow-label">
+      <h2 id="workflow-label" data-label="workflow">Delivery workflow</h2>
+      <ol id="steps" aria-labelledby="workflow-label"></ol>
+    </section>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="dashboard-grid">
+      <section id="decisions" class="panel decisions" aria-labelledby="decisions-label">
+        <div class="panel-heading"><h2 id="decisions-label" data-label="decisions">Decisions</h2><span id="decision-state" class="section-status"></span></div>
+        <div id="decision-cards" class="decision-cards" hidden></div>
+        <div id="action" class="action">
+          <h3 id="action-title"></h3>
+          <p id="action-detail"></p>
+          <div id="action-subject" class="subject" hidden><span id="subject-label"></span><code id="subject"></code></div>
+          <button id="action-button" class="primary" type="button" hidden></button>
+        </div>
+      </section>
+
+      <section id="candidate-panel" class="panel" aria-labelledby="candidate-label">
+        <div class="panel-heading"><h2 id="candidate-label" data-label="evidence">Candidate evidence</h2></div>
+        <dl id="evidence"></dl>
+      </section>
+    </div>
+
+    <section id="slice-board" class="panel" aria-labelledby="slices-label">
+      <div class="panel-heading"><h2 id="slices-label" data-label="slices">Slice orchestration</h2><span id="slice-summary" class="section-status"></span></div>
+      <div id="slices" class="slice-board"></div>
+    </section>
+
+    <section id="design-panel" class="panel" hidden>
+      <div class="panel-heading"><h2 id="design-label"></h2></div>
+      <div id="design-artifacts"></div>
+    </section>
+
+    <section id="ledger-panel" class="panel" hidden>
+      <div class="panel-heading"><h2 id="ledger-label"></h2></div>
+      <ul id="ledger" class="ledger"></ul>
+    </section>
+
+    <section id="activity" class="panel" aria-labelledby="activity-label">
+      <div class="panel-heading"><h2 id="activity-label" data-label="activity">Activity</h2></div>
+      <ol id="events" class="events" reversed></ol>
+    </section>
+  </main>
+</body>
+</html>

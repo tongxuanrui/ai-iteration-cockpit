@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Delivery configuration v1",
+  "type": "object",
+  "required": ["schema", "repo", "executor", "verifier"],
+  "properties": {
+    "schema": {"const": 1},
+    "repo": {"type": "string", "minLength": 1},
+    "base": {"type": "string", "default": "main"},
+    "workflow": {
+      "type": "object",
+      "properties": {
+        "parallelism": {"type": "integer", "minimum": 1, "maximum": 16, "default": 2},
+        "approvals": {"type": "array", "items": {"enum": ["plan", "candidate"]}}
+      }
+    },
+    "executor": {"oneOf": [{"$ref": "#/$defs/command"}, {"$ref": "#/$defs/plugin"}]},
+    "verifier": {"oneOf": [{"$ref": "#/$defs/command"}, {"$ref": "#/$defs/plugin"}]},
+    "publisher": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {"kind": {"const": "local"}}
+        },
+        {
+          "type": "object",
+          "required": ["kind", "repository"],
+          "properties": {"kind": {"const": "github"}, "repository": {"type": "string"}}
+        },
+        {"$ref": "#/$defs/plugin"}
+      ]
+    }
+  },
+  "$defs": {
+    "command": {
+      "type": "object",
+      "required": ["kind", "command"],
+      "properties": {
+        "kind": {"const": "command"},
+        "command": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 86400}
+      }
+    },
+    "plugin": {
+      "type": "object",
+      "required": ["kind", "factory"],
+      "properties": {
+        "kind": {"const": "plugin"},
+        "factory": {"type": "string", "pattern": "^[^:]+:[^:]+$"},
+        "options": {"type": "object"}
+      }
+    }
+  }
+}
