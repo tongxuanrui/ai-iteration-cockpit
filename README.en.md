@@ -1,37 +1,46 @@
 # AI Iteration Cockpit · AI 自动化迭代驾驶舱
 
-[简体中文](README.md) · [Run the demo](#run-the-demo) · [Use the scaffold](#connect-your-own-repository) · [Adapter contracts](docs/adapters.md) · [AI agent guide](AGENTS.md)
+**Use your existing coding agent to turn single- or multi-repository changes into verified GitHub pull requests ready for human review.**
+
+AI Iteration Cockpit is an open-source delivery orchestration scaffold with a local dashboard. It schedules Git tasks by dependency, records human approvals, and ties build, deployment, and acceptance evidence to the candidate commits.
+
+[Quick start](#run-the-demo) · [Connect your own repository](#connect-your-own-repository) · [Compatibility and validation](#compatibility-and-preview-status) · [AI agent guide](AGENTS.md) · [简体中文](README.md)
 
 [![Compatibility](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
-
-**A software delivery orchestration scaffold and local dashboard for AI-assisted development.** Coordinate single- or multi-repository Git changes from requirements and design review through dependency-based execution, human approvals, commit-linked verification, and release handoff.
-
-Use the scaffold to add these workflow controls to your own repositories. The demo follows a fictional warehouse management system (WMS) cycle-count feature across a warehouse service and an operator console.
+[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## Run the demo
 
-[Download the source ZIP](https://github.com/tongxuanrui/ai-iteration-cockpit/archive/refs/heads/main.zip) and extract it, or clone the repository.
+Use **Python 3.11 or later**. The warehouse management system (WMS) cycle-count demo runs offline with the Python standard library, simulated agents, and fictional data.
+
+[Download the source ZIP](https://github.com/tongxuanrui/ai-iteration-cockpit/archive/refs/heads/main.zip) and open a terminal in the extracted folder containing `delivery_orchestrator/`. With Git installed, you can also clone the repository.
 
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
 cd ai-iteration-cockpit
 ~~~
 
-Open a terminal in the repository root with Python 3.11 or later and run the full WMS demo.
+**Windows PowerShell**
 
-~~~sh
+~~~powershell
 python -m delivery_orchestrator demo --full --ui --fail-first
 ~~~
 
-On macOS or Linux, use `python3` if that is how Python is installed. The demo uses the Python standard library, simulated agents, and fictional data. It runs locally without model credentials, remote repositories, or a frontend build. If the browser does not open automatically, use the `127.0.0.1` URL printed in the terminal.
+**macOS / Linux**
 
-1. Open **Decisions** and choose how to handle a cycle-count discrepancy. Review the resulting design and plan.
-2. Watch independent slices run for the service and the console. Use the decision cards to make the required reviews and simulated test merge confirmations.
-3. Retry the deliberately failed acceptance check. Record evidence for the manual case, then follow the release decisions through production sign-off.
+~~~sh
+python3 -m delivery_orchestrator demo --full --ui --fail-first
+~~~
 
-For a shorter walkthrough, run `python -m delivery_orchestrator demo --ui --fail-first`. It covers plan approval, slice execution, candidate verification, and approval before handoff.
+If the browser does not open automatically, visit the `127.0.0.1` URL printed in the terminal.
 
-The terminal shows the iteration ID. To reopen it, run `python -m delivery_orchestrator serve ITERATION_ID` with the same state directory.
+![WMS demo showing the delivery workflow, pending decisions, and repository candidate evidence](docs/images/wms-dashboard.en.png)
+
+1. Open **Decisions** and choose how to handle a cycle-count discrepancy. Review the design and slice plan.
+2. Watch independent slices run for the service and console. Follow the decision cards through review and the simulated test merge.
+3. Retry the deliberately failed acceptance check, record evidence for the manual case, and complete the simulated release and production sign-off.
+
+Omit `--full` for the basic workflow. To reopen an iteration, run `python -m delivery_orchestrator serve ITERATION_ID` with the same state directory. The terminal prints the ID when the demo starts. Use `python3` for subsequent commands if that is how you launch Python.
 
 ## How the full workflow works
 
@@ -83,15 +92,19 @@ The dashboard is intended for one local operator. Configure trusted commands and
 
 ## Compatibility and preview status
 
-GitHub Actions has run all six combinations of Windows, macOS, and Ubuntu with Python 3.11 and 3.14. The suite covers scaffold generation, the local HTTP interface, real local Git repositories, failure recovery, restart, and simulated GitHub responses. [First compatibility run](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/runs/46561757650)
+| Check | v0.1 preview result |
+| --- | --- |
+| Cross-platform CI | All six combinations of Windows, macOS, and Ubuntu with Python 3.11 and 3.14 passed. The suite covers local Git, the browser HTTP interface, retries, and restart recovery. [Compatibility run](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/runs/46566361295) |
+| Single-repository GitHub integration | GitHub Copilot CLI edited code in a local checkout of a private test repository. The unit test passed, and the orchestrator created a remote PR after candidate approval. |
+| Two-repository GitHub integration | GitHub Copilot CLI completed both repositories' tasks in dependency order. After the test PRs were merged, a local API check passed against the actual merge commits. The orchestrator then opened two release PRs for human review and merge. |
 
-To run the test suite locally with Git installed, run this command from the repository root.
+The GitHub integration runs used fictional test cases. Real production deployment and sign-off still need verification.
+
+With Git installed, run the same compatibility suite from the repository root.
 
 ~~~sh
 python -m unittest discover -s tests -v
 ~~~
-
-The v0.1 preview includes the runnable demo, reusable workflows, and documented adapter interfaces. End-to-end verification with a live agent creating a remote GitHub pull request is pending.
 
 ## Reference
 
@@ -101,6 +114,10 @@ The v0.1 preview includes the runnable demo, reusable workflows, and documented 
 | CLI and orchestration | [Command entry point](delivery_orchestrator/__main__.py) · [Single-repository engine](delivery_orchestrator/engine.py) · [Full workflow](delivery_orchestrator/pipeline.py) |
 | Dashboard and state | [Web UI](delivery_orchestrator/ui/) · [Local server](delivery_orchestrator/server.py) · [SQLite store](delivery_orchestrator/store.py) |
 | Input formats | [Configuration schema](spec/config.schema.json) · [Single-repository plan](spec/plan.schema.json) · [Multi-repository plan](spec/full-plan.schema.json) |
+
+## Feedback and contributions
+
+Use [GitHub Issues](https://github.com/tongxuanrui/ai-iteration-cockpit/issues) for bug reports and integration requests. Include the operating system, Python version, reproduction command, and error output when reporting a bug. Run the compatibility suite above when contributing code changes.
 
 ## License
 

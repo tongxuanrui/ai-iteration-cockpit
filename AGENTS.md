@@ -33,7 +33,7 @@ python -m delivery_orchestrator run --config project-setup/delivery.json --plan 
 python -m delivery_orchestrator run --config project-setup-full/delivery.json --requirement project-setup-full/requirement.md --title "My multi-repository change" --ui
 ~~~
 
-Use the default local handoff when evaluating a new project. A remote GitHub handoff requires deliberate configuration and authenticated Git and GitHub CLI access. The demo and tests exercise simulated remote behavior. End-to-end verification with a live Agent and a remote pull request is pending.
+Use the default local handoff when evaluating a new project. A remote GitHub handoff requires deliberate configuration and authenticated Git and GitHub CLI access. The offline demo and compatibility suite use simulated GitHub behavior. Separate integration runs with GitHub Copilot CLI exercised a real single-repository PR and a two-repository workflow through test merges, local acceptance, and open release PRs. Both used private repositories and fictional test data. Real production deployment and sign-off are pending.
 
 ## Source map
 

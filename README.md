@@ -1,37 +1,46 @@
 # AI 自动化迭代驾驶舱 · AI Iteration Cockpit
 
-[English](README.en.md) · [启动演示](#先跑一遍演示) · [接入自己的仓库](#接入自己的-git-仓库) · [扩展接口](docs/adapters.zh-CN.md) · [AI 代理指南](AGENTS.md)
+**用现有的 AI 编码助手，把单仓库或跨仓库的需求交付成可验收、待人工合入的 GitHub PR。**
+
+AI Iteration Cockpit 是一个开源交付编排脚手架，提供本地网页驾驶舱。它按依赖调度 Git 仓库里的任务，保留人工审批，并把构建、部署和功能验收结果关联到候选提交。
+
+[快速开始](#先跑一遍演示) · [接入自己的 Git 仓库](#接入自己的-git-仓库) · [兼容性与验证状态](#兼容性与首版状态) · [AI 代理指南](AGENTS.md) · [English](README.en.md)
 
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
-
-**面向 AI 辅助研发的软件交付编排脚手架，提供本地可视化驾驶舱。** 支持单仓库和多仓库 Git 项目，将需求澄清、方案评审、依赖调度、人工审批、提交级验收和发布交接串成一条流程。
-
-通过脚手架接入自己的代码仓库，可以按团队环境替换执行器、测试工具和代码托管适配器。可以先体验虚构的 **WMS 库位盘点**演示，查看仓储服务和仓储操作台如何协同交付。
+[![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## 先跑一遍演示
 
-从 GitHub [下载源码 ZIP](https://github.com/tongxuanrui/ai-iteration-cockpit/archive/refs/heads/main.zip) 后解压，也可以用 Git 克隆。
+准备 **Python 3.11 或更高版本**。仓储管理系统（WMS）库位盘点演示使用 Python 标准库、模拟执行器和虚构数据，可离线运行。
+
+[下载源码 ZIP](https://github.com/tongxuanrui/ai-iteration-cockpit/archive/refs/heads/main.zip) 并解压，在包含 `delivery_orchestrator/` 的目录打开终端。已安装 Git 也可以用以下命令。
 
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
 cd ai-iteration-cockpit
 ~~~
 
-用 Python 3.11 或以上版本，在仓库根目录打开终端，运行完整的 WMS 演示。
+**Windows PowerShell**
 
-~~~sh
+~~~powershell
 python -m delivery_orchestrator demo --full --ui --fail-first
 ~~~
 
-如果系统使用 `python3` 启动 Python，把命令开头的 `python` 换成 `python3`。演示用 Python 标准库、模拟执行器和虚构数据，无需模型账号、远程仓库或前端构建。如果网页没有自动打开，复制终端里的 `127.0.0.1` 地址到浏览器。
+**macOS / Linux**
 
-1. 在**待拍板**选择盘点差异的处理方式，然后评审生成的技术方案和切片计划。
+~~~sh
+python3 -m delivery_orchestrator demo --full --ui --fail-first
+~~~
+
+如果浏览器未自动打开，访问终端显示的 `127.0.0.1` 地址。
+
+![WMS 演示中的交付流程、待拍板和各仓库候选版本证据](docs/images/wms-dashboard.zh-CN.png)
+
+1. 在**待拍板**选择盘点差异的处理方式，再评审技术方案和切片计划。
 2. 查看服务端和操作台的独立切片并行执行，按页面提示完成评审和模拟测试合入。
-3. 重试演示中故意失败的验收用例，给人工用例填写证据，再完成发布确认和生产签收。
+3. 重试演示中故意失败的验收用例，给人工用例填写证据，再完成模拟发布确认和生产签收。
 
-想先看一条更短的链路，可以运行 `python -m delivery_orchestrator demo --ui --fail-first`，体验计划审批、切片执行、候选版本验收和交付前审批。
-
-终端会显示迭代编号。要继续同一轮迭代，在同一个状态目录下运行 `python -m delivery_orchestrator serve 迭代编号`。
+想先看基础流程，可以去掉 `--full`。终端会显示迭代编号。用同一个状态目录运行 `python -m delivery_orchestrator serve 迭代编号` 可以恢复该迭代。若系统使用 `python3`，将后续命令开头的 `python` 换成 `python3`。
 
 ## 完整流程如何推进
 
@@ -83,15 +92,19 @@ python -m delivery_orchestrator run --config project-setup/delivery.json --plan 
 
 ## 兼容性与首版状态
 
-GitHub Actions 已通过 Windows、macOS、Ubuntu 与 Python 3.11、3.14 的全部 6 组测试。测试涵盖脚手架、本地网页接口、真实本地 Git 仓库、失败后重试、重启恢复和模拟 GitHub 响应。 [首轮兼容性测试结果](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/runs/46561757650)
+| 验证项 | v0.1 预览版结果 |
+| --- | --- |
+| 跨平台 CI | Windows、macOS、Ubuntu 各在 Python 3.11 和 3.14 上通过测试，共 6 组。覆盖本地 Git、网页接口、失败重试和重启恢复。 [兼容性测试结果](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/runs/46566361295) |
+| 单仓库 GitHub 联调 | GitHub Copilot CLI 在私有测试仓库的本地副本中修改代码，通过实际单测。候选获批后，框架创建了远端 PR。 |
+| 双仓库 GitHub 联调 | GitHub Copilot CLI 按依赖顺序完成两个仓库的任务。测试 PR 合入后，使用实际合入的提交完成本地接口验收，框架随后创建了两个待人工合入的发布 PR。 |
 
-安装 Git 后，可在仓库根目录运行同一套测试。
+GitHub 联调使用虚构用例。生产部署与生产签收仍待实测。
+
+安装 Git 后，可在仓库根目录运行同一套兼容性测试。
 
 ~~~sh
 python -m unittest discover -s tests -v
 ~~~
-
-v0.1 预览版已提供可运行演示、通用交付流程和扩展接口。真实 Agent 创建远端 GitHub PR 的端到端实测仍待完成。
 
 ## 代码与规范入口
 
@@ -101,6 +114,10 @@ v0.1 预览版已提供可运行演示、通用交付流程和扩展接口。真
 | 命令与编排 | [命令入口](delivery_orchestrator/__main__.py) · [单仓库引擎](delivery_orchestrator/engine.py) · [完整流程](delivery_orchestrator/pipeline.py) |
 | 驾驶舱与存储 | [网页界面](delivery_orchestrator/ui/) · [本地服务](delivery_orchestrator/server.py) · [SQLite 状态存储](delivery_orchestrator/store.py) |
 | 配置与计划 | [配置规范](spec/config.schema.json) · [单仓库切片计划](spec/plan.schema.json) · [多仓库切片计划](spec/full-plan.schema.json) |
+
+## 反馈与贡献
+
+使用时遇到问题或有接入需求，欢迎提交 [GitHub Issue](https://github.com/tongxuanrui/ai-iteration-cockpit/issues)。报告问题时，请附上操作系统、Python 版本、复现命令和错误信息。提交代码改动前可运行上面的兼容性测试。
 
 ## 许可证
 
