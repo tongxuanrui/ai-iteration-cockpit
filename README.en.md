@@ -42,6 +42,24 @@ If the browser does not open automatically, visit the `127.0.0.1` URL printed in
 
 Omit `--full` for the basic workflow. To reopen an iteration, run `python -m delivery_orchestrator serve ITERATION_ID` with the same state directory. The terminal prints the ID when the demo starts. Use `python3` for subsequent commands if that is how you launch Python.
 
+<details>
+<summary>Requirements and technical design</summary>
+
+Inspect the requirement snapshot and design, download the documents, or import a revision during review.
+
+![Requirement outline, technical design, and revision record](docs/images/wms-design.en.png)
+
+</details>
+
+<details>
+<summary>Cross-repository slice orchestration</summary>
+
+Service and console tasks can run in parallel. Dependent slices wait for their prerequisites. Each card shows the repository, allowed paths, execution steps, and commit.
+
+![Four slices across two repositories grouped by dependency level](docs/images/wms-slices.en.png)
+
+</details>
+
 ## How the full workflow works
 
 ~~~mermaid
