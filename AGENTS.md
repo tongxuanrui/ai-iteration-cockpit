@@ -39,7 +39,7 @@ Use the default local handoff when evaluating a new project. A remote GitHub han
 
 | What you need | Where to look |
 | --- | --- |
-| Public overview and quick start | [English README](README.md) · [简体中文](README.zh-CN.md) |
+| Public overview and quick start | [简体中文](README.md) · [English README](README.en.md) |
 | Single-repository configuration and plan | [Configuration schema](spec/config.schema.json) · [Plan schema](spec/plan.schema.json) · [Adapter contracts](docs/adapters.md) |
 | Multi-repository configuration and plan | [Full delivery guide](docs/full-delivery.md) · [Plan schema](spec/full-plan.schema.json) · [Configuration parser](delivery_orchestrator/pipeline_contracts.py) |
 | CLI and generated files | [CLI entry point](delivery_orchestrator/__main__.py) · [Full scaffold](delivery_orchestrator/pipeline_scaffold.py) |
