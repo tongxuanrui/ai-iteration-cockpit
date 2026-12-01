@@ -1,67 +1,103 @@
 # AI Iteration Cockpit · AI 自动化迭代驾驶舱
 
-[简体中文](README.zh-CN.md) · [Adapter contracts](docs/adapters.md) · [Plan schema](spec/plan.schema.json) · [Config schema](spec/config.schema.json)
+[简体中文](README.zh-CN.md) · [Run the demo](#run-the-demo) · [Use the scaffold](#connect-your-own-repository) · [Adapter contracts](docs/adapters.md) · [AI agent guide](AGENTS.md)
 
-Run a reviewable delivery workflow on your own Git repository. Freeze a slice plan, execute independent slices in parallel, integrate their commits, and verify the candidate before preparing a pull request for a human to merge.
+[![Compatibility](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 
-## Full multi-repository delivery
+**A software delivery orchestration scaffold and local dashboard for AI-assisted development.** Coordinate single- or multi-repository Git changes from requirements and design review through dependency-based execution, human approvals, commit-linked verification, and release handoff.
 
-The full demo follows a fictional WMS cycle-count feature from requirement clarification through production sign-off.
+Use the scaffold to add these workflow controls to your own repositories. The demo follows a fictional warehouse management system (WMS) cycle-count feature across a warehouse service and an operator console.
+
+## Run the demo
+
+[Download the source ZIP](https://github.com/tongxuanrui/ai-iteration-cockpit/archive/refs/heads/main.zip) and extract it, or clone the repository.
+
+~~~sh
+git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
+cd ai-iteration-cockpit
+~~~
+
+Open a terminal in the repository root with Python 3.11 or later and run the full WMS demo.
 
 ~~~sh
 python -m delivery_orchestrator demo --full --ui --fail-first
 ~~~
 
-[Full multi-repository delivery](docs/full-delivery.md)
+On macOS or Linux, use `python3` if that is how Python is installed. The demo uses the Python standard library, simulated agents, and fictional data. It runs locally without model credentials, remote repositories, or a frontend build. If the browser does not open automatically, use the `127.0.0.1` URL printed in the terminal.
 
-## Open the demo
+1. Open **Decisions** and choose how to handle a cycle-count discrepancy. Review the resulting design and plan.
+2. Watch independent slices run for the service and the console. Use the decision cards to make the required reviews and simulated test merge confirmations.
+3. Retry the deliberately failed acceptance check. Record evidence for the manual case, then follow the release decisions through production sign-off.
 
-From the repository root with Python 3.11 or later:
+For a shorter walkthrough, run `python -m delivery_orchestrator demo --ui --fail-first`. It covers plan approval, slice execution, candidate verification, and approval before handoff.
 
-~~~sh
-python -m delivery_orchestrator demo --ui --fail-first
+The terminal shows the iteration ID. To reopen it, run `python -m delivery_orchestrator serve ITERATION_ID` with the same state directory.
+
+## How the full workflow works
+
+~~~mermaid
+flowchart LR
+    A["Clarify requirements and review design"] --> B["Approve and freeze slice plan"]
+    B --> C["Execute and verify slices"]
+    C --> D["Integrate candidate commits"]
+    D --> E["Test merge and verify evidence"]
+    E --> F["Release merge and production sign-off"]
 ~~~
 
-On macOS or Linux, use `python3` if that is how Python is installed. The demo uses a simulated executor and opens a local browser page. Approve the plan, retry the deliberately failed verification, then approve the candidate. It runs with the Python standard library and uses synthetic records.
+| Mechanism | What you can inspect or control |
+| --- | --- |
+| **Plan and slice dependencies** | Freeze the requirement, settings, plan, and repository baselines for the iteration. Run independent slices in parallel. A dependent slice waits for all its prerequisites, including the units in other repositories. |
+| **Slice procedure** | Prepare an isolated local Git checkout, execute the task, verify it, and commit. Add manual decisions or checks to the procedure. Verify the file scope and recheck the diff before committing. |
+| **Human decisions** | Review designs, scope, high-risk slices, and handoffs. The dashboard records answers and evidence. An adapter can pause for an answer and resume the same session. |
+| **Version-specific evidence** | Compare build, deployment, and acceptance reports with the candidate commits for each repository. Missing evidence waits and failed or unresolved cases block release. |
+| **Recovery and traceability** | Store state, decisions, and events in SQLite. Reopen an iteration after a restart, retry an interrupted slice in a new checkout, and reconcile existing delivery requests before creating new ones. |
 
-The terminal prints the local URL and iteration ID. To resume the same iteration after closing the process:
+The full workflow prepares test and release requests for humans to merge. Production sign-off requires an evidence note. See the [full workflow guide](docs/full-delivery.md) for the review points, version checks, and adapter protocol.
+
+## Connect your own repository
+
+Choose **single-repository mode (schema 1)** when you already have a slice plan and want to verify one candidate. Choose **multi-repository mode (schema 2)** for design review, cross-repository dependencies, and test and release approvals. Use the default local handoff for the first integration. Run the commands from the cockpit repository.
 
 ~~~sh
-python -m delivery_orchestrator serve ITERATION_ID
+python -m delivery_orchestrator init project-setup
 ~~~
 
-## Run your own repository
+1. In `project-setup/delivery.json`, set `repo` to the local Git repository and `base` to an existing branch. Relative paths are resolved from the configuration file. Windows paths can use forward slashes in JSON.
+2. Configure the executor and verifier commands. The scaffold includes a Codex CLI example for an installed and authenticated CLI. Enter the actual repository test command in `verifier.command`. The token `{python}` invokes the same Python interpreter as the cockpit.
+3. Describe the change in `requirement.md`. In `plan.json`, give each slice a task, allowed paths and any `needs` dependencies. Slices with overlapping paths require an explicit dependency path.
+4. Start the iteration, approve the frozen plan and verified candidate in the dashboard, and inspect the resulting local handoff.
 
-1. Keep a checkout of your Git project and a separate local configuration and state directory. Clone the framework separately, and run the following commands from the framework root.
-2. Generate editable files.
+~~~sh
+python -m delivery_orchestrator run --config project-setup/delivery.json --plan project-setup/plan.json --requirement project-setup/requirement.md --title "My first iteration" --ui
+~~~
 
-   ~~~sh
-   python -m delivery_orchestrator init project-setup
-   ~~~
+The local publisher records the approved candidate. Run `python -m delivery_orchestrator status ITERATION_ID` to find its checkout path. State is stored in `.delivery` by default. To keep it elsewhere, put `--state-dir PATH` before the subcommand and reuse it when reopening the iteration.
 
-3. Edit `project-setup/delivery.json`. Set `repo` to the path of your Git project, relative to the configuration file or absolute. Set `base` to an existing local branch. Windows paths in JSON can use forward slashes.
-4. Set the executor and verification command. The scaffold shows how to call an installed and authenticated Codex CLI. The executor receives the slice instructions on stdin and runs inside a per-attempt checkout. Fill in the empty verifier command before running, for example ["{python}", "-m", "unittest", "tests.test_manifest"]. The special executable token `{python}` uses the interpreter running the framework.
-5. Describe the change in `requirement.md`. List work slices in `plan.json`. Give each slice an ID, a task, exact file or directory scopes, and optional `needs` dependencies by ID. Overlapping scopes need an explicit dependency path.
-6. Start the iteration.
+### Configure multiple repositories or GitHub
 
-   ~~~sh
-   python -m delivery_orchestrator run --config project-setup/delivery.json --plan project-setup/plan.json --requirement project-setup/requirement.md --title "Visitor guide" --ui
-   ~~~
+- **Multiple repositories** — Run `python -m delivery_orchestrator init project-setup-full --full`. Register each Git checkout and its baseline, test, and release branches. Configure planning, execution, and evidence adapters, then run using the configuration and requirement. [Full workflow setup](docs/full-delivery.md)
+- **GitHub handoff** — For a single repository, set `publisher.kind` to `github` and `publisher.repository` to `OWNER/REPO`. Configure Git HTTPS authentication and sign in to GitHub CLI. The approved candidate becomes an iteration branch and a pull request for human review and merge. The full workflow uses its `forge` configuration for separate test and release targets. [Full workflow GitHub configuration](docs/full-delivery.md#configure-a-delivery)
+- **Your tools** — Basic executors, verifiers, and publishers implement a small interface. Full workflow adapters can exchange structured JSON through a command or Python plugin to connect planning, CI evidence, acceptance, and code hosting. [Basic adapter contracts](docs/adapters.md) · [Structured adapters](docs/full-delivery.md#extend-the-workflow)
 
-Use the webpage to follow progress, approve the plan and verified candidate, and retry failed steps. The default local publisher records the approved commit. Its checkout path is available with `status ITERATION_ID`. Keep the same `--state-dir PATH` before the subcommand when reopening an iteration. By default state is stored under `.delivery` in the framework checkout.
+The dashboard is intended for one local operator. Configure trusted commands and plugins because they run with local privileges. Keep credentials in your tool's credential store or environment.
 
-### Open a real GitHub pull request
+## Compatibility and preview status
 
-In the configuration, set `"publisher": {"kind": "github", "repository": "OWNER/REPO"}`. Install and authenticate GitHub CLI, and configure Git's HTTPS authentication for that repository. Start from a local base branch that matches the remote. Candidate approval is required for publishing. The publisher creates an iteration-specific branch and prepares a PR for human merge. A retry looks up an existing PR for the same branch, base and approved commit.
+GitHub Actions has run all six combinations of Windows, macOS, and Ubuntu with Python 3.11 and 3.14. The suite covers scaffold generation, the local HTTP interface, real local Git repositories, failure recovery, restart, and simulated GitHub responses. [First compatibility run](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/runs/46561757650)
 
-Use `workflow.parallelism` to set scheduling capacity. Use `workflow.approvals` to configure plan and candidate review. Add a tool with the [adapter contracts](docs/adapters.md). Commands, plugins and repository tests run with local process privileges subject to the selected tool's own sandbox. Use a trusted local configuration and dependencies.
-
-## Compatibility checks
-
-The workflow tests Windows, macOS (Apple silicon runner), and Linux with Python 3.11 and 3.14. It covers the scaffold, two separate real local Git repositories, the browser HTTP interface, a recoverable failure, and a process restart. Run the same tests locally:
+To run the test suite locally with Git installed, run this command from the repository root.
 
 ~~~sh
 python -m unittest discover -s tests -v
 ~~~
 
-The framework is a local single-operator application. Real GitHub publishing and real Agent integrations have their own executable, account, and network requirements. The automated suite uses synthetic execution and a simulated GitHub response.
+The v0.1 preview includes the runnable demo, reusable workflows, and documented adapter interfaces. End-to-end verification with a live agent creating a remote GitHub pull request is pending.
+
+## Reference
+
+| Area | Files |
+| --- | --- |
+| AI coding agents | [Project context, commands and configuration map](AGENTS.md) |
+| CLI and orchestration | [Command entry point](delivery_orchestrator/__main__.py) · [Single-repository engine](delivery_orchestrator/engine.py) · [Full workflow](delivery_orchestrator/pipeline.py) |
+| Dashboard and state | [Web UI](delivery_orchestrator/ui/) · [Local server](delivery_orchestrator/server.py) · [SQLite store](delivery_orchestrator/store.py) |
+| Input formats | [Configuration schema](spec/config.schema.json) · [Single-repository plan](spec/plan.schema.json) · [Multi-repository plan](spec/full-plan.schema.json) |
