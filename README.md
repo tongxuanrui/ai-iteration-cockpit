@@ -4,7 +4,7 @@
 
 为驾驶舱配置规划器、AI 编码助手和验收工具，就能把一份迭代需求推进到可验收的候选版本。启用 GitHub 交付后，可以创建待人工合入的 Pull Request（PR）。
 
-[运行离线演示](#先跑一遍演示) · [跟做一轮迭代](docs/iteration-walkthrough.zh-CN.md) · [接入自己的项目](#接入自己的-git-仓库) · [English](README.en.md)
+[观看视频教程](docs/iteration-walkthrough.zh-CN.md#视频教程) · [运行离线演示](#先跑一遍演示) · [跟做一轮迭代](docs/iteration-walkthrough.zh-CN.md) · [接入自己的项目](#接入自己的-git-仓库) · [English](README.en.md)
 
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

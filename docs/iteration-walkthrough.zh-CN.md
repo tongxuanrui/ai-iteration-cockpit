@@ -4,6 +4,26 @@
 
 AI Iteration Cockpit 把需求澄清、技术方案、任务拆分、编码、验证和交付串成一轮迭代。下面用虚构的库位盘点需求走一遍，在本地看到每一步的产物和人工决策。
 
+## 视频教程
+
+**AI 研发员工怎么从一份迭代需求做到可验收的 PR**
+
+约 2 分 44 秒，中文旁白和屏幕字幕。先用本地驾驶舱实录演示需求到交付，再说明真实项目如何配置 GitHub。
+
+https://github.com/user-attachments/assets/1c2b8b4a-09e5-42bb-8f3a-be833e3f0c28
+
+[在 GitHub 打开视频](https://github.com/tongxuanrui/ai-iteration-cockpit/pull/1)
+
+| 时间 | 内容 |
+| --- | --- |
+| 00:15 | 启动离线演示 |
+| 00:31 | 澄清需求 |
+| 01:00 | 按依赖执行任务 |
+| 01:32 | 重跑失败的验收项 |
+| 01:44 | 填写人工验收和签收证据 |
+| 02:12 | 换成自己的 Git 项目 |
+| 02:27 | 把候选版本交给人评审 |
+
 ## 启动离线演示
 
 准备 Python 3.11 或更高版本。[下载源码 ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main) 并解压，在包含 `delivery_orchestrator/` 的目录打开终端运行。
