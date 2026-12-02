@@ -9,9 +9,9 @@
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**视频教程** · AI 研发员工怎么从一份迭代需求做到可验收的 PR（2 分钟）
+**新手视频教程** · AI 研发员工怎么从一份迭代需求做到可验收的 PR（6 分 48 秒）
 
-https://github.com/user-attachments/assets/2d9e44e3-75c7-4808-b0c6-c80a49d9a57b
+https://github.com/user-attachments/assets/fdadb805-7506-42f1-985c-cc34a45a884b
 
 ## 可以用在哪些项目
 
@@ -52,7 +52,7 @@ python3 -m delivery_orchestrator demo --full --ui --fail-first
 
 1. 在**待拍板**选择盘点差异的处理方式，再评审技术方案和切片计划。
 2. 查看服务端和操作台的独立切片并行执行，按页面提示完成评审和模拟测试合入。
-3. `--fail-first` 会让一个验收用例首次失败。在该用例的待拍板卡片上选重试，为人工用例填写示例证据，再完成模拟发布确认和生产签收。
+3. `--fail-first` 会让一个验收用例首次失败。在失败用例上选**重新检查**，再填另一张人工验收卡。两张都提交后等待验收通过，再完成模拟发布和签收。
 
 想先看基础流程，可以去掉 `--full`。终端会显示迭代编号。用同一个状态目录运行 `python -m delivery_orchestrator serve 迭代编号` 可以恢复该迭代。若系统使用 `python3`，将后续命令开头的 `python` 换成 `python3`。
 
