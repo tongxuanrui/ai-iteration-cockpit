@@ -21,7 +21,7 @@ Use it for software projects managed in Git. For example, add input validation t
 
 Use **Python 3.11 or later**. The warehouse management system (WMS) cycle-count demo runs offline with the Python standard library, simulated agents, and fictional data.
 
-[Download the source ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main) and open a terminal in the extracted folder containing `delivery_orchestrator/`. With Git installed, you can also clone the repository.
+For a first run, clone the repository and open its directory.
 
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
@@ -40,7 +40,7 @@ python -m delivery_orchestrator demo --full --ui --fail-first
 python3 -m delivery_orchestrator demo --full --ui --fail-first
 ~~~
 
-Python is all you need for the demo. If you downloaded the ZIP, run the command from the extracted directory. Install Git for working with your own repositories or running the tests.
+If you already cloned the repository, open its directory. You can also [download the source ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main) and run the demo from the extracted directory containing `delivery_orchestrator/`. Git is required for real repository workflows and tests.
 
 Keep the terminal running and open the `http://127.0.0.1:PORT/` URL it prints. Add `--no-browser` to skip opening a browser automatically. Press `Ctrl+C` when you finish.
 

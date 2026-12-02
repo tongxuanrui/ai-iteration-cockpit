@@ -9,9 +9,9 @@
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**新手视频教程** · AI 研发员工怎么从一份迭代需求做到可验收的 PR（6 分 48 秒）
+**新手视频教程** · AI 研发员工怎么从一份迭代需求做到可验收的 PR（5 分 31 秒，1080p）
 
-https://github.com/user-attachments/assets/fdadb805-7506-42f1-985c-cc34a45a884b
+https://github.com/user-attachments/assets/9dd8580a-be07-4a26-b033-a04ef7cf4d3e
 
 ## 可以用在哪些项目
 
@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/fdadb805-7506-42f1-985c-cc34a45a884b
 
 准备 **Python 3.11 或更高版本**。仓储管理系统（WMS）库位盘点演示使用 Python 标准库、模拟执行器和虚构数据，可离线运行。
 
-[下载源码 ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main) 并解压，在包含 `delivery_orchestrator/` 的目录打开终端。已安装 Git 也可以用以下命令。
+第一次使用时，先克隆仓库并进入项目目录。
 
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
@@ -44,7 +44,7 @@ python -m delivery_orchestrator demo --full --ui --fail-first
 python3 -m delivery_orchestrator demo --full --ui --fail-first
 ~~~
 
-演示只需要 Python。下载 ZIP 的用户可以直接在解压后的目录运行上面的命令。使用自己的代码仓库或运行测试时需要安装 Git。
+已经克隆过可直接进入项目目录。没有 Git 也可以 [下载源码 ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main)，解压后在包含 `delivery_orchestrator/` 的目录执行启动命令。接入自己的仓库或运行测试需要 Git。
 
 保持终端运行，访问它打印的 `http://127.0.0.1:端口/`。不想自动打开浏览器时，在启动命令末尾加 `--no-browser`。完成体验后按 `Ctrl+C` 关闭本地服务。
 

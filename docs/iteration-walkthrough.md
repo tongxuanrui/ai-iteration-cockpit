@@ -6,11 +6,15 @@ AI Iteration Cockpit connects requirement clarification, design, planning, codin
 
 ## Start the offline demo
 
-Install Python 3.11 or later. [Download the source ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main), extract it, and run this command from the directory containing `delivery_orchestrator/`.
+With Git and Python 3.11 or later installed, run:
 
 ~~~sh
+git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
+cd ai-iteration-cockpit
 python -m delivery_orchestrator demo --full --ui --fail-first
 ~~~
+
+If you already cloned the repository, open a terminal in its directory. Use `git pull` when you need to update the checkout. You can also [download the source ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main) and run the last command in the extracted project directory.
 
 If your system uses `python3`, substitute it for `python`. Keep the terminal open and visit the printed `127.0.0.1` address if the browser does not open. The demo uses a built-in requirement, simulated execution, and simulated verification results.
 

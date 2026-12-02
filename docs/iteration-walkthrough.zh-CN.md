@@ -8,43 +8,41 @@ AI Iteration Cockpit 把需求澄清、技术方案、任务拆分、编码、�
 
 **AI 研发员工怎么从一份迭代需求做到可验收的 PR**
 
-约 6 分 48 秒，中文口语旁白。跟着视频从下载开始，逐张处理卡片，直到页面显示「交付完成」。末尾介绍真实项目的接入。
+约 5 分 31 秒，1080p。视频从克隆和启动命令直接进入驾驶舱，放大操作卡片和验收结果，走到「交付完成」。末尾介绍真实项目的接入。
 
-https://github.com/user-attachments/assets/fdadb805-7506-42f1-985c-cc34a45a884b
+https://github.com/user-attachments/assets/9dd8580a-be07-4a26-b033-a04ef7cf4d3e
 
 [在 GitHub 打开视频](https://github.com/tongxuanrui/ai-iteration-cockpit/pull/1)
 
 | 时间 | 内容 |
 | --- | --- |
-| 00:23 | 检查 Python |
-| 00:44 | 下载源码 |
-| 01:01 | 解压并打开终端 |
-| 01:24 | 启动离线演示 |
-| 02:08 | 选择盘点差异怎么处理 |
-| 02:29 | 看完技术方案，再批准 |
-| 03:09 | 逐一确认四张审核卡 |
-| 03:33 | 确认模拟测试合入 |
-| 03:53 | 看懂候选版本证据 |
-| 04:14 | 重跑故意失败的用例 |
-| 04:36 | 填一条人工验收记录 |
-| 04:59 | 确认模拟发布合入 |
-| 05:16 | 填写签收说明 |
-| 05:55 | 换成自己的项目 |
-| 06:22 | 真实项目的 PR 在哪里出现 |
+| 00:12 | 启动离线演示 |
+| 00:51 | 选择盘点差异怎么处理 |
+| 01:12 | 看完技术方案，再批准 |
+| 01:33 | 看看任务怎么排顺序 |
+| 01:52 | 逐一确认四张审核卡 |
+| 02:16 | 确认模拟测试合入 |
+| 02:36 | 看懂候选版本证据 |
+| 02:56 | 重跑故意失败的用例 |
+| 03:19 | 填一条人工验收记录 |
+| 03:42 | 确认模拟发布合入 |
+| 03:58 | 填写签收说明 |
+| 04:38 | 换成自己的项目 |
+| 05:05 | 真实项目的 PR 在哪里出现 |
 
 ## 启动离线演示
 
-以下以 Windows 为例。演示只需要 Python，使用内置的盘点需求、模拟执行器和虚构数据。
+准备 Git 和 Python 3.11 或更高版本。在本机终端运行下面三行。
 
-1. **检查 Python。** 打开 PowerShell，运行 `python --version`。显示 Python 3.11 或更高版本就能继续。如果命令找不到，先从 [Python 官网](https://www.python.org/downloads/)安装，再重新打开终端检查。
-2. **下载并解压。** 在 GitHub 项目首页点击绿色的 **Code**，选择 **Download ZIP**，也可以直接 [下载源码 ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main)。右键 ZIP 选**全部解压缩**，打开解压后的文件夹。
-3. **在项目目录打开终端。** 找到同一层的 `README.md` 和 `delivery_orchestrator/`。在 Windows 文件资源管理器地址栏输入 `powershell` 并回车，然后运行下面这条命令。
-
-~~~powershell
+~~~sh
+git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
+cd ai-iteration-cockpit
 python -m delivery_orchestrator demo --full --ui --fail-first
 ~~~
 
-使用 macOS 或 Linux 时，在同一目录打开终端，按系统需要将 `python` 换成 `python3`。如果提示找不到 `delivery_orchestrator`，回到同时包含 `README.md` 和 `delivery_orchestrator/` 的目录再试。
+如果你已经配置了 GitHub SSH，也可以用 `git clone git@github.com:tongxuanrui/ai-iteration-cockpit.git`。已经克隆过就直接进入项目目录，需要更新代码时再运行 `git pull`。你也可以把上面的命令交给能在本机运行终端命令的 AI 编码助手，并让它告诉你访问地址。
+
+使用 macOS 或 Linux 时，按系统需要将 `python` 换成 `python3`。没装 Git 时可 [下载源码 ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main)，在解压后的项目目录运行最后一行。
 
 保持终端运行。浏览器没自动打开时，复制终端实际打印的 `http://127.0.0.1:端口/` 地址打开。页面应显示 **WMS 库位盘点迭代**。如果界面是英文，可用右上角按钮切换中文。
 
