@@ -1,33 +1,21 @@
 # AI Iteration Cockpit · AI 自动化迭代驾驶舱
 
-**Start with an iteration requirement and orchestrate your AI coding agent through implementation, verification, and handoff.**
+**An open-source scaffold for AI-assisted development and delivery.**
 
-AI Iteration Cockpit is an open-source scaffold for AI-assisted software delivery. It connects requirement clarification, design review, task planning, coding, and acceptance in a traceable workflow.
+Connect a planner, an AI coding agent, and verification tools to turn an iteration requirement into a release candidate ready for acceptance. With GitHub handoff configured, the cockpit can open a pull request for people to review and merge.
 
-Connect a planner, an AI coding agent, and verification tools to schedule work by dependency, record human approvals, and tie build, deployment, and acceptance evidence to the candidate commits. With GitHub configured, it can open pull requests for people to review and merge.
-
-[Use cases](#where-to-use-it) · [Quick start](#run-the-demo) · [Connect your own repository](#connect-your-own-repository) · [Compatibility and validation](#compatibility-and-preview-status) · [AI agent guide](AGENTS.md) · [简体中文](README.md)
+[Run the offline demo](#run-the-demo) · [Walk through an iteration](docs/iteration-walkthrough.md) · [Connect your own project](#connect-your-own-repository) · [简体中文](README.md)
 
 [![Compatibility](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## Where to use it
 
-The cockpit works with software projects managed in Git. Follow the [requirement-to-delivery walkthrough](docs/iteration-walkthrough.md) to run a fictional cycle-count iteration end to end.
+Use it for software projects managed in Git. For example, add input validation to an order API, fix duplicate submissions, or coordinate an API change with the frontend that uses it.
 
-- **Add a feature or fix a bug.** For example, add input validation to an order API. Give the coding agent an allowed file scope and verify the result with your test command.
-
-- **Coordinate changes that depend on each other.** For example, have the backend expose an API field before the frontend starts using it. Schedule those tasks in one Git repository or across multiple repositories.
-
-- **Review a release with your team.** Approve the design and high-risk changes, then check which commits the build, deployment, and acceptance results refer to.
-
-### What single and multiple repositories mean
-
-A **Git repository** is an independently versioned set of code and its commit history. An iteration that changes one Git repository is a single-repository delivery. An iteration that changes two or more independent Git repositories is a multi-repository delivery. A frontend and backend in the same Git repository still count as one.
-
-**Try it first.** Follow the [offline demo](#run-the-demo) with Python.
-
-**Connect your own project.** Follow the [integration guide](#connect-your-own-repository) to register local repositories and verification commands. Configure GitHub when you need remote pull requests.
+- **You provide the requirement.** Describe the change and its acceptance criteria. Configure the relevant Git checkouts and development tools.
+- **The cockpit advances the work.** It steps through clarification, takes a design and task plan from the planner, and schedules work for the coding agent by dependency. It records build, deployment, and acceptance evidence against the candidate commits.
+- **You make the delivery decisions.** Use the dashboard to review the design and record manual acceptance checks, then decide whether to merge the pull request on GitHub.
 
 ## Run the demo
 
@@ -115,7 +103,11 @@ Configure the local Git repositories available to the work. Requirements and pro
 
 - **Basic verification (schema 1).** You already have a slice plan and want to make and verify changes in one Git repository.
 
-- **Full delivery (schema 2).** Use it for design review, dependency-based orchestration, or test and release evidence. It accepts one or more Git repositories.
+- **Full delivery (schema 2).** Use it for requirement clarification, design review, dependency-based execution, and delivery verification. Connect a model-backed planner to generate a design and task plan from the requirement, or use the default file planner to import a design and plan you already have.
+
+### What single and multiple repositories mean
+
+A **Git repository** is an independently versioned set of code and its commit history. An iteration that changes one Git repository is a single-repository delivery. An iteration that changes two or more independent Git repositories is a multi-repository delivery. A frontend and backend in the same Git repository still count as one. The full workflow supports both layouts.
 
 ### Start with basic verification
 
