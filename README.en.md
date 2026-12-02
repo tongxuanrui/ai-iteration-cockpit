@@ -106,7 +106,7 @@ python -m delivery_orchestrator init project-setup
 ~~~
 
 1. In `project-setup/delivery.json`, set `repo` to the local Git repository and `base` to an existing branch. Relative paths are resolved from the configuration file. Windows paths can use forward slashes in JSON.
-2. Configure the executor and verifier commands. The scaffold includes a Codex CLI example for an installed and authenticated CLI. Enter the actual repository test command in `verifier.command`. The token `{python}` invokes the same Python interpreter as the cockpit.
+2. Configure the executor and verifier commands. The scaffold includes a Codex CLI example for an installed and authenticated CLI. Enter the actual repository test command in `verifier.command`. The token `{python}` invokes the same Python interpreter as the cockpit. [GitHub Copilot CLI example](docs/adapters.md#connect-github-copilot-cli)
 3. Describe the change in `requirement.md`. In `plan.json`, give each slice a task, allowed paths and any `needs` dependencies. Slices with overlapping paths require an explicit dependency path.
 4. Start the iteration, approve the frozen plan and verified candidate in the dashboard, and inspect the resulting local handoff.
 

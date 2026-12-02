@@ -14,6 +14,40 @@
 
 执行器从标准输入收到 UTF-8 的任务、允许修改的路径和需求上下文。验收器从候选提交的工作区执行，标准输入关闭。配置只接入你信任的命令。
 
+### 接入 GitHub Copilot CLI
+
+先按 [GitHub Copilot CLI 安装和认证说明](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli)在运行驾驶舱的终端完成配置。将以下包装脚本存成 `copilot_executor.py`，再把后面的 `executor` 配置填进 `delivery.json`。脚本和 Copilot 可执行文件使用绝对路径，Windows 下指向实际的 `copilot.exe`。脚本从标准输入接收切片任务，并在切片工作区启动 Copilot。示例开放阅读和文件编辑，项目测试仍由驾驶舱的验收器运行。
+
+~~~python
+import subprocess
+import sys
+
+sys.stdin.reconfigure(encoding="utf-8")
+prompt = sys.stdin.read()
+if not prompt.strip():
+    raise SystemExit("Missing task from the cockpit")
+result = subprocess.run(
+    [
+        sys.argv[1], "--prompt", prompt,
+        "--available-tools=view,apply_patch,edit,str_replace_editor,create",
+        "--allow-tool=write", "--deny-tool=shell", "--disable-builtin-mcps",
+        "--no-custom-instructions", "--no-auto-update", "--no-ask-user", "--no-color",
+    ],
+    stdin=subprocess.DEVNULL,
+)
+raise SystemExit(result.returncode)
+~~~
+
+~~~json
+{
+  "executor": {
+    "kind": "command",
+    "command": ["{python}", "<absolute path to copilot_executor.py>", "<absolute path to copilot>"],
+    "timeout_seconds": 900
+  }
+}
+~~~
+
 ## Python 插件
 
 将模块加入 Python 的导入路径。角色配置示例：

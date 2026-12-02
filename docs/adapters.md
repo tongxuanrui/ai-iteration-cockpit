@@ -14,6 +14,40 @@ Set `kind` to `command` and specify an argument array. The executable is resolve
 
 Executors receive the task, the allowed paths, and the requirement context as UTF-8 stdin. Verifiers run in the candidate checkout with no stdin. Treat executor and verifier commands as trusted configuration.
 
+### Connect GitHub Copilot CLI
+
+[Install and authenticate GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) in the terminal where you run the cockpit. Save the wrapper below as `copilot_executor.py` and set `executor` in `delivery.json`. Use absolute paths to the wrapper and executable, including `copilot.exe` on Windows. The wrapper reads a slice task from stdin and starts Copilot in its checkout. This example enables reading and editing files. The cockpit's verifier still runs your project tests.
+
+~~~python
+import subprocess
+import sys
+
+sys.stdin.reconfigure(encoding="utf-8")
+prompt = sys.stdin.read()
+if not prompt.strip():
+    raise SystemExit("Missing task from the cockpit")
+result = subprocess.run(
+    [
+        sys.argv[1], "--prompt", prompt,
+        "--available-tools=view,apply_patch,edit,str_replace_editor,create",
+        "--allow-tool=write", "--deny-tool=shell", "--disable-builtin-mcps",
+        "--no-custom-instructions", "--no-auto-update", "--no-ask-user", "--no-color",
+    ],
+    stdin=subprocess.DEVNULL,
+)
+raise SystemExit(result.returncode)
+~~~
+
+~~~json
+{
+  "executor": {
+    "kind": "command",
+    "command": ["{python}", "<absolute path to copilot_executor.py>", "<absolute path to copilot>"],
+    "timeout_seconds": 900
+  }
+}
+~~~
+
 ## Python plugin
 
 Put an importable Python module on the Python path. Configure the relevant role:
