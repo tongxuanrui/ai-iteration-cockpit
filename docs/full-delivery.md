@@ -19,6 +19,27 @@ Edit the scaffold before running. Schema 2 registers each checkout and its devel
 
 The local forge records a local handoff suitable for development and rehearsal. The GitHub forge uses Git HTTPS authentication and GitHub CLI with distinct test and release targets. It observes a human merge and records the candidate and merge commits. Teams can use a structured plugin for other code hosts. Multi-repository requests are recorded separately for reconciliation after a partial failure.
 
+### Supply local verification reports
+
+With the default file adapters, have CI or your verification tool check the iteration's candidates before writing reports into `project-setup/evidence/`. If the dashboard waits at build, deployment, or acceptance, check whether the corresponding report has been produced.
+
+Run `python -m delivery_orchestrator status ITERATION_ID` from the cockpit directory and use `candidates` to identify the candidate commit for each repository. The following `acceptance.json` example shows the required shape. Replace the repository IDs, commits, and case result with those verified by your tools.
+
+~~~json
+{
+  "status": "passed",
+  "versions": {
+    "app": "<candidate commit for app>",
+    "data": "<candidate commit for data>"
+  },
+  "cases": [
+    {"id": "shared-version", "status": "passed"}
+  ]
+}
+~~~
+
+The `build_check.json` and `deploy_check.json` reports also require `status` and the complete `versions` map. They can omit `cases`. If you started with a custom `--state-dir`, reuse it when checking status.
+
 ## Extend the workflow
 
 A structured command receives a JSON request on stdin and returns one JSON object on stdout. A Python `module:factory` may implement `run_stage(request)`. Requests include the phase, identity, idempotency key, requirement and artifacts, answers, project baselines and candidate versions. Checks must return the commits they observed for each repository.

@@ -114,7 +114,20 @@ python -m delivery_orchestrator init project-setup
 python -m delivery_orchestrator run --config project-setup/delivery.json --plan project-setup/plan.json --requirement project-setup/requirement.md --title "我的第一个迭代" --ui
 ~~~
 
-默认交付适配器会记录批准后的候选提交。用 `python -m delivery_orchestrator status 迭代编号` 查看候选工作区。状态默认保存在 `.delivery`。如需指定其他位置，在子命令前加 `--state-dir 路径`，恢复时使用同一路径。
+第一次接入时，先在一个临时 Git 仓库确认执行器能实际保存文件。Windows 上如果同名命令指向多个工具版本，可把 `executor.command` 的第一项改成实际可执行文件的绝对路径。
+
+### 取回本地验收通过的提交
+
+在驾驶舱目录运行 `python -m delivery_orchestrator status 迭代编号`。单仓库查看 `candidate.workspace` 与 `candidate.commit`，多仓库查看 `candidates` 下每个仓库的工作区和提交。默认状态目录是 `.delivery`。如果启动时指定了 `--state-dir`，查询和恢复时也在子命令前传入同一路径。
+
+在对应的目标仓库目录打开终端，确认工作区干净，把候选提交取到一个新的评审分支。将下面的路径替换为状态里显示的候选工作区绝对路径。
+
+~~~sh
+git fetch "<候选工作区的绝对路径>" HEAD
+git switch -c cockpit-review FETCH_HEAD
+~~~
+
+可以在该分支查看差异并重跑项目测试。多仓库交付按仓库分别取回对应的候选提交。
 
 ### 配置多仓库和 GitHub
 

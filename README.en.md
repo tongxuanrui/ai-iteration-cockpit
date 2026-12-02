@@ -114,7 +114,20 @@ python -m delivery_orchestrator init project-setup
 python -m delivery_orchestrator run --config project-setup/delivery.json --plan project-setup/plan.json --requirement project-setup/requirement.md --title "My first iteration" --ui
 ~~~
 
-The local publisher records the approved candidate. Run `python -m delivery_orchestrator status ITERATION_ID` to find its checkout path. State is stored in `.delivery` by default. To keep it elsewhere, put `--state-dir PATH` before the subcommand and reuse it when reopening the iteration.
+Before the first integration, confirm that your executor can save a file in a disposable Git repository. On Windows, set the first item of `executor.command` to the executable's absolute path if the command name resolves to several installations.
+
+### Bring a locally verified commit back to your project
+
+Run `python -m delivery_orchestrator status ITERATION_ID` from the cockpit directory. In single-repository mode, look for `candidate.workspace` and `candidate.commit`. In multi-repository mode, find the checkout path and commit for each repository under `candidates`. The default state directory is `.delivery`. If you started with `--state-dir`, pass the same path before the subcommand when checking or reopening the iteration.
+
+Open a terminal in the corresponding target repository with a clean working tree. Replace the example path below with the absolute candidate checkout path and fetch the commit onto a new review branch.
+
+~~~sh
+git fetch "<absolute candidate checkout path>" HEAD
+git switch -c cockpit-review FETCH_HEAD
+~~~
+
+Review the diff and rerun your project tests on that branch. For multi-repository delivery, fetch the matching candidate for each repository.
 
 ### Configure multiple repositories or GitHub
 

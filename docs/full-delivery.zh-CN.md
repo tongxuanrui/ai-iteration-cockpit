@@ -25,6 +25,27 @@ python -m delivery_orchestrator run --config project-setup/delivery.json --requi
 
 构建、部署和功能验收默认读取 `evidence` 目录下对应的结构化报告。仓库的 CI 或验收工具可以输出这些文件，字段见下面的表。报告尚未生成时会持续等待，已有报告仍必须匹配本轮所有候选提交。需要直接查询远端时，换成命令或插件适配器。
 
+### 本地核验报告怎样填写
+
+使用默认的文件适配器时，先让 CI 或验收工具核对本轮候选版本，再写入 `project-setup/evidence/`。窗口停在构建、部署或验收阶段且显示等待时，检查相应报告是否已经生成。
+
+在驾驶舱目录运行 `python -m delivery_orchestrator status 迭代编号`，用 `candidates` 核对本轮各仓库的候选提交。下面是 `acceptance.json` 的最小示例。将仓库标识、候选提交和用例结果换成工具实际核验的内容。
+
+~~~json
+{
+  "status": "passed",
+  "versions": {
+    "app": "<app 的候选提交>",
+    "data": "<data 的候选提交>"
+  },
+  "cases": [
+    {"id": "shared-version", "status": "passed"}
+  ]
+}
+~~~
+
+`build_check.json` 和 `deploy_check.json` 同样需要 `status` 和完整的 `versions`，可省略 `cases`。如果启动时另设了 `--state-dir`，查询状态时使用同一路径。
+
 ## 结构化适配器
 
 命令适配器从标准输入读取 JSON，在标准输出返回一个 JSON 对象。Python 插件用 `{"kind":"plugin","factory":"module:factory","options":{}}` 接入，工厂返回具有 `run_stage(request)` 的对象。请求包含阶段、需求、已有技术方案、答复、项目基线、候选提交、已建请求和身份链。标准错误交给接入工具自行管理。
