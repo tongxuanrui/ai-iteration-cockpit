@@ -9,9 +9,9 @@
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**视频教程** · AI 研发员工怎么从一份迭代需求做到可验收的 PR（2 分 44 秒）
+**视频教程** · AI 研发员工怎么从一份迭代需求做到可验收的 PR（2 分钟）
 
-https://github.com/user-attachments/assets/1c2b8b4a-09e5-42bb-8f3a-be833e3f0c28
+https://github.com/user-attachments/assets/2d9e44e3-75c7-4808-b0c6-c80a49d9a57b
 
 ## 可以用在哪些项目
 
