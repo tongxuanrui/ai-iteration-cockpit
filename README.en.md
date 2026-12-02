@@ -65,7 +65,7 @@ Service and console tasks can run in parallel. Dependent slices wait for their p
 ## How the full workflow works
 
 ~~~mermaid
-flowchart LR
+flowchart TB
     A["Clarify requirements and review design"] --> B["Approve and freeze slice plan"]
     B --> C["Execute and verify slices"]
     C --> D["Integrate candidate commits"]

@@ -65,7 +65,7 @@ python3 -m delivery_orchestrator demo --full --ui --fail-first
 ## 完整流程如何推进
 
 ~~~mermaid
-flowchart LR
+flowchart TB
     A["需求澄清与方案评审"] --> B["审批并冻结切片计划"]
     B --> C["切片执行与核验"]
     C --> D["集成候选提交"]
