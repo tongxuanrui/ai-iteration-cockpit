@@ -1,8 +1,10 @@
 # AI Iteration Cockpit · AI 自动化迭代驾驶舱
 
-**Use your existing coding agent to turn software changes in one or more Git repositories into candidates ready for verification.**
+**Start with an iteration requirement and orchestrate your AI coding agent through implementation, verification, and handoff.**
 
-AI Iteration Cockpit is an open-source software delivery orchestrator for AI coding agents. Its local dashboard schedules tasks across one or more Git repositories, records human approvals, and ties build, deployment, and acceptance evidence to candidate commits. With GitHub configured, it can open pull requests for people to review and merge.
+AI Iteration Cockpit is an open-source scaffold for AI-assisted software delivery. It connects requirement clarification, design review, task planning, coding, and acceptance in a traceable workflow.
+
+Connect a planner, an AI coding agent, and verification tools to schedule work by dependency, record human approvals, and tie build, deployment, and acceptance evidence to the candidate commits. With GitHub configured, it can open pull requests for people to review and merge.
 
 [Use cases](#where-to-use-it) · [Quick start](#run-the-demo) · [Connect your own repository](#connect-your-own-repository) · [Compatibility and validation](#compatibility-and-preview-status) · [AI agent guide](AGENTS.md) · [简体中文](README.md)
 
@@ -11,11 +13,11 @@ AI Iteration Cockpit is an open-source software delivery orchestrator for AI cod
 
 ## Where to use it
 
-The cockpit works with software projects managed in Git. The warehouse cycle-count workflow is a fictional demo.
+The cockpit works with software projects managed in Git. Follow the [requirement-to-delivery walkthrough](docs/iteration-walkthrough.md) to run a fictional cycle-count iteration end to end.
 
 - **Add a feature or fix a bug.** For example, add input validation to an order API. Give the coding agent an allowed file scope and verify the result with your test command.
 
-- **Coordinate an AI-assisted frontend and backend change across two Git repositories.** Ship the new API field in the backend first, then update the frontend to use it. Schedule tasks by dependency and verify both candidate commits. Try the [two-repository offline demo](#run-the-demo).
+- **Coordinate changes that depend on each other.** For example, have the backend expose an API field before the frontend starts using it. Schedule those tasks in one Git repository or across multiple repositories.
 
 - **Review a release with your team.** Approve the design and high-risk changes, then check which commits the build, deployment, and acceptance results refer to.
 
