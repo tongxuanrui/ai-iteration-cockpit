@@ -8,7 +8,11 @@ AI Iteration Cockpit 把需求澄清、技术方案、任务拆分、编码、�
 
 **AI 研发员工怎么从一份迭代需求做到可验收的 PR**
 
-约 2 分 44 秒，中文旁白和屏幕字幕。前半部分实录本地离线演示，最后说明如何为真实项目配置 GitHub 交付。
+约 2 分 44 秒，中文旁白和屏幕字幕。先用本地驾驶舱实录演示需求到交付，再说明真实项目如何配置 GitHub。
+
+https://github.com/user-attachments/assets/1c2b8b4a-09e5-42bb-8f3a-be833e3f0c28
+
+[在 GitHub 打开视频](https://github.com/tongxuanrui/ai-iteration-cockpit/pull/1)
 
 | 时间 | 内容 |
 | --- | --- |
