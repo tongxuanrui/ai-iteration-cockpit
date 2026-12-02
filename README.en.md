@@ -2,7 +2,7 @@
 
 **Use your existing coding agent to turn software changes in one or more Git repositories into candidates ready for verification.**
 
-AI Iteration Cockpit is an open-source delivery orchestration scaffold with a local dashboard. It schedules Git tasks by dependency, records human approvals, and ties build, deployment, and acceptance evidence to the candidate commits.
+AI Iteration Cockpit is an open-source software delivery orchestrator for AI coding agents. Its local dashboard schedules tasks across one or more Git repositories, records human approvals, and ties build, deployment, and acceptance evidence to candidate commits. With GitHub configured, it can open pull requests for people to review and merge.
 
 [Use cases](#where-to-use-it) · [Quick start](#run-the-demo) · [Connect your own repository](#connect-your-own-repository) · [Compatibility and validation](#compatibility-and-preview-status) · [AI agent guide](AGENTS.md) · [简体中文](README.md)
 
@@ -15,7 +15,7 @@ The cockpit works with software projects managed in Git. The warehouse cycle-cou
 
 - **Add a feature or fix a bug.** For example, add input validation to an order API. Give the coding agent an allowed file scope and verify the result with your test command.
 
-- **Coordinate changes to a frontend and backend.** For example, have the backend expose a new field before the frontend starts using it. Schedule the tasks by dependency and verify the commits in each affected repository.
+- **Coordinate an AI-assisted frontend and backend change across two Git repositories.** Ship the new API field in the backend first, then update the frontend to use it. Schedule tasks by dependency and verify both candidate commits. Try the [two-repository offline demo](#run-the-demo).
 
 - **Review a release with your team.** Approve the design and high-risk changes, then check which commits the build, deployment, and acceptance results refer to.
 
