@@ -31,7 +31,7 @@ A **Git repository** is an independently versioned set of code and its commit hi
 
 Use **Python 3.11 or later**. The warehouse management system (WMS) cycle-count demo runs offline with the Python standard library, simulated agents, and fictional data.
 
-[Download the source ZIP](https://github.com/tongxuanrui/ai-iteration-cockpit/archive/refs/heads/main.zip) and open a terminal in the extracted folder containing `delivery_orchestrator/`. With Git installed, you can also clone the repository.
+[Download the source ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main) and open a terminal in the extracted folder containing `delivery_orchestrator/`. With Git installed, you can also clone the repository.
 
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git

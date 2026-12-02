@@ -31,7 +31,7 @@ AI Iteration Cockpit 是一个开源交付编排脚手架，提供本地网页�
 
 准备 **Python 3.11 或更高版本**。仓储管理系统（WMS）库位盘点演示使用 Python 标准库、模拟执行器和虚构数据，可离线运行。
 
-[下载源码 ZIP](https://github.com/tongxuanrui/ai-iteration-cockpit/archive/refs/heads/main.zip) 并解压，在包含 `delivery_orchestrator/` 的目录打开终端。已安装 Git 也可以用以下命令。
+[下载源码 ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main) 并解压，在包含 `delivery_orchestrator/` 的目录打开终端。已安装 Git 也可以用以下命令。
 
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
