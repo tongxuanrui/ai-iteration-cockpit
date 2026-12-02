@@ -63,19 +63,19 @@ python3 -m delivery_orchestrator demo --full --ui --fail-first
 
 想先看基础流程，可以去掉 `--full`。终端会显示迭代编号。用同一个状态目录运行 `python -m delivery_orchestrator serve 迭代编号` 可以恢复该迭代。若系统使用 `python3`，将后续命令开头的 `python` 换成 `python3`。
 
-<details>
+<details open>
 <summary>需求与技术方案</summary>
 
-查看需求快照和技术方案，可下载文档或在评审时导入修订版。
+可查看并下载需求大纲和技术方案。方案评审期间，可以导入修订版并查看当前方案版本。
 
-![需求大纲、技术方案与版本记录](docs/images/wms-design.zh-CN.png)
+![需求大纲、技术方案与当前方案版本](docs/images/wms-design.zh-CN.png)
 
 </details>
 
-<details>
+<details open>
 <summary>跨仓库切片编排</summary>
 
-服务端和操作台各有独立任务，下游切片等待前置任务完成。每张卡片显示所属仓库、允许改动的文件、执行步骤和提交号。
+服务端和操作台的独立任务可以并行。有依赖的切片要等前置任务完成。卡片显示所属 Git 仓库和允许改动的路径，执行后可查看已完成步骤及提交号。
 
 ![两个仓库的四个切片按两层依赖展示](docs/images/wms-slices.zh-CN.png)
 
