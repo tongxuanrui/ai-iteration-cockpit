@@ -32,13 +32,15 @@ python -m delivery_orchestrator demo --full --ui --fail-first
 python3 -m delivery_orchestrator demo --full --ui --fail-first
 ~~~
 
-If the browser does not open automatically, visit the `127.0.0.1` URL printed in the terminal.
+Python is all you need for the demo. If you downloaded the ZIP, run the command from the extracted directory. Install Git for working with your own repositories or running the tests.
+
+Keep the terminal running and open the `http://127.0.0.1:PORT/` URL it prints. Add `--no-browser` to skip opening a browser automatically. Press `Ctrl+C` when you finish.
 
 ![WMS demo showing the delivery workflow, pending decisions, and repository candidate evidence](docs/images/wms-dashboard.en.png)
 
 1. Open **Decisions** and choose how to handle a cycle-count discrepancy. Review the design and slice plan.
 2. Watch independent slices run for the service and console. Follow the decision cards through review and the simulated test merge.
-3. Retry the deliberately failed acceptance check, record evidence for the manual case, and complete the simulated release and production sign-off.
+3. With `--fail-first`, one acceptance case fails on its first run. Choose retry on its decision card, record sample evidence for the manual case, and complete the simulated release and production sign-off.
 
 Omit `--full` for the basic workflow. To reopen an iteration, run `python -m delivery_orchestrator serve ITERATION_ID` with the same state directory. The terminal prints the ID when the demo starts. Use `python3` for subsequent commands if that is how you launch Python.
 

@@ -41,10 +41,14 @@ class DeliveryTest(unittest.TestCase):
         self.addCleanup(area.cleanup)
         self.path = Path(area.name)
         self.state = self.path / "state"
-        # Keep tests independent of the user's Git identity and hooks.
+        # Isolate fixtures from the user's Git identity, hooks, and inherited config.
         env = patch.dict(
             os.environ,
-            {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": str(self.path / "empty.gitconfig")},
+            {
+                "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_GLOBAL": str(self.path / "empty.gitconfig"),
+                "GIT_CONFIG_COUNT": "0",
+            },
         )
         env.start()
         self.addCleanup(env.stop)

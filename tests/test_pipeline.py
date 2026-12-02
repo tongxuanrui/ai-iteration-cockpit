@@ -80,7 +80,9 @@ class PipelineTest(unittest.TestCase):
         self.addCleanup(area.cleanup)
         self.root = Path(area.name)
         env = patch.dict(os.environ, {
-            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": str(self.root / "empty.gitconfig"),
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": str(self.root / "empty.gitconfig"),
+            "GIT_CONFIG_COUNT": "0",
         })
         env.start()
         self.addCleanup(env.stop)

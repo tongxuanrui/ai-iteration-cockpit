@@ -32,13 +32,15 @@ python -m delivery_orchestrator demo --full --ui --fail-first
 python3 -m delivery_orchestrator demo --full --ui --fail-first
 ~~~
 
-如果浏览器未自动打开，访问终端显示的 `127.0.0.1` 地址。
+演示只需要 Python。下载 ZIP 的用户可以直接在解压后的目录运行上面的命令。使用自己的代码仓库或运行测试时需要安装 Git。
+
+保持终端运行，访问它打印的 `http://127.0.0.1:端口/`。不想自动打开浏览器时，在启动命令末尾加 `--no-browser`。完成体验后按 `Ctrl+C` 关闭本地服务。
 
 ![WMS 演示中的交付流程、待拍板和各仓库候选版本证据](docs/images/wms-dashboard.zh-CN.png)
 
 1. 在**待拍板**选择盘点差异的处理方式，再评审技术方案和切片计划。
 2. 查看服务端和操作台的独立切片并行执行，按页面提示完成评审和模拟测试合入。
-3. 重试演示中故意失败的验收用例，给人工用例填写证据，再完成模拟发布确认和生产签收。
+3. `--fail-first` 会让一个验收用例首次失败。在该用例的待拍板卡片上选重试，为人工用例填写示例证据，再完成模拟发布确认和生产签收。
 
 想先看基础流程，可以去掉 `--full`。终端会显示迭代编号。用同一个状态目录运行 `python -m delivery_orchestrator serve 迭代编号` 可以恢复该迭代。若系统使用 `python3`，将后续命令开头的 `python` 换成 `python3`。
 
