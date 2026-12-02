@@ -9,9 +9,9 @@
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**视频教程** · 从需求文档到可验收的交付（3 分 41 秒，1080p）
+**视频教程** · 从需求文档到可验收的交付（1 分 57 秒，1080p）
 
-https://github.com/user-attachments/assets/d998a3d7-fda5-4766-b668-ded76c888060
+https://github.com/user-attachments/assets/34046ddd-b699-4883-92f0-109eaeae4b50
 
 ## 可以用在哪些项目
 
