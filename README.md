@@ -1,13 +1,27 @@
 # AI 自动化迭代驾驶舱 · AI Iteration Cockpit
 
-**用现有的 AI 编码助手，把单仓库或跨仓库的需求交付成可验收、待人工合入的 GitHub PR。**
+**用现有的 AI 编码助手，把单仓库或跨仓库的软件需求推进到可验收的候选版本。**
 
 AI Iteration Cockpit 是一个开源交付编排脚手架，提供本地网页驾驶舱。它按依赖调度 Git 仓库里的任务，保留人工审批，并把构建、部署和功能验收结果关联到候选提交。
 
-[快速开始](#先跑一遍演示) · [接入自己的 Git 仓库](#接入自己的-git-仓库) · [兼容性与验证状态](#兼容性与首版状态) · [AI 代理指南](AGENTS.md) · [English](README.en.md)
+[适用场景](#可以用在哪些项目) · [快速开始](#先跑一遍演示) · [接入自己的 Git 仓库](#接入自己的-git-仓库) · [兼容性与验证状态](#兼容性与首版状态) · [AI 代理指南](AGENTS.md) · [English](README.en.md)
 
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+## 可以用在哪些项目
+
+驾驶舱适用于用 Git 管理代码的软件项目。仓储盘点是内置的虚构案例，接入时填自己的业务需求和本地 Git 仓库路径。
+
+| 你遇到的场景 | 可以怎么用 |
+| --- | --- |
+| 一个仓库里加功能或修缺陷 | 例如给订单接口补参数校验。指定允许修改的文件和测试命令，让编码助手执行，验收通过后查看候选提交。 |
+| 前端和后端需要一起改 | 例如后端先返回新的接口字段，前端再接入。把两个仓库放进同一轮迭代，设置任务依赖，分别核对各仓库的候选提交。 |
+| 团队发版需要人工确认 | 在驾驶舱里评审方案、确认高风险改动，并核对构建、部署和功能验收证据对应的提交。 |
+
+**下载后先体验**，按[离线演示](#先跑一遍演示)运行。它用内置数据和模拟执行器，只需要 Python。
+
+**已经有自己的项目**，按[接入指南](#接入自己的-git-仓库)生成配置，填入仓库路径、需求、执行器和验收命令。可以先用本地交付，需要创建远端 PR 时再配置 GitHub。
 
 ## 先跑一遍演示
 

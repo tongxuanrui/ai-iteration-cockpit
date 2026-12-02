@@ -1,13 +1,27 @@
 # AI Iteration Cockpit · AI 自动化迭代驾驶舱
 
-**Use your existing coding agent to turn single- or multi-repository changes into verified GitHub pull requests ready for human review.**
+**Use your existing coding agent to turn single- or multi-repository requirements into candidate changes ready for verification.**
 
 AI Iteration Cockpit is an open-source delivery orchestration scaffold with a local dashboard. It schedules Git tasks by dependency, records human approvals, and ties build, deployment, and acceptance evidence to the candidate commits.
 
-[Quick start](#run-the-demo) · [Connect your own repository](#connect-your-own-repository) · [Compatibility and validation](#compatibility-and-preview-status) · [AI agent guide](AGENTS.md) · [简体中文](README.md)
+[Use cases](#where-to-use-it) · [Quick start](#run-the-demo) · [Connect your own repository](#connect-your-own-repository) · [Compatibility and validation](#compatibility-and-preview-status) · [AI agent guide](AGENTS.md) · [简体中文](README.md)
 
 [![Compatibility](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+## Where to use it
+
+The cockpit works with software projects managed in Git. The warehouse cycle-count workflow is a fictional demo. When connecting a real project, supply your own requirements and local Git checkouts.
+
+| Your situation | How to use it |
+| --- | --- |
+| Add a feature or fix a bug in one repository | For example, add input validation to an order API. Set the allowed file scope and test command, let the coding agent implement the change, and inspect the verified candidate commit. |
+| Change a frontend and backend together | For example, have the backend expose a new field before the frontend starts using it. Define the dependency in one iteration and verify each repository's candidate commit. |
+| Review a release with your team | Review the design, approve high-risk changes, and check which candidate commits the build, deployment, and acceptance evidence refers to. |
+
+**To try it after downloading**, follow the [offline demo](#run-the-demo). It uses bundled data and simulated execution and requires only Python.
+
+**To use it on an existing project**, follow the [repository integration guide](#connect-your-own-repository) to generate a configuration and set repository paths, requirements, execution, and verification. Start with local handoff and configure GitHub when you need remote pull requests.
 
 ## Run the demo
 
