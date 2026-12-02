@@ -1,6 +1,6 @@
 # AI Iteration Cockpit · AI 自动化迭代驾驶舱
 
-**Use your existing coding agent to turn single- or multi-repository requirements into candidate changes ready for verification.**
+**Use your existing coding agent to turn software changes in one or more Git repositories into candidates ready for verification.**
 
 AI Iteration Cockpit is an open-source delivery orchestration scaffold with a local dashboard. It schedules Git tasks by dependency, records human approvals, and ties build, deployment, and acceptance evidence to the candidate commits.
 
@@ -11,7 +11,12 @@ AI Iteration Cockpit is an open-source delivery orchestration scaffold with a lo
 
 ## Where to use it
 
-The cockpit works with software projects managed in Git. The warehouse cycle-count workflow is a fictional demo. When connecting a real project, supply your own requirements and local Git checkouts.
+The cockpit works with software projects managed in Git. A **Git repository** is an independently versioned set of code and its commit history. Count the Git repositories that need to change in the iteration.
+
+- **Single repository** means changing one Git repository. A frontend and backend in the same repository still count as one.
+- **Multiple repositories** means changing two or more independent Git repositories in one iteration, such as separate frontend and backend repositories.
+
+The warehouse management system cycle-count workflow is a fictional demo. Connect a real project with your own requirements and local Git checkouts.
 
 | Your situation | How to use it |
 | --- | --- |
