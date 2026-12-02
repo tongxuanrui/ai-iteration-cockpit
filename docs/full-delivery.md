@@ -10,18 +10,31 @@ The offline example delivers a fictional WMS cycle-count feature across a wareho
 
 ## Configure a delivery
 
+Run the command below from the cockpit project root. Prepare Python 3.11 or later, Git, and local Git checkouts with an initial commit and the branches you plan to configure.
+
 ~~~sh
-python -m delivery_orchestrator init project-setup --full
-python -m delivery_orchestrator run --config project-setup/delivery.json --requirement project-setup/requirement.md --title "My delivery" --ui
+python -m delivery_orchestrator init project-setup-full --full
 ~~~
 
-Edit the scaffold before running. Schema 2 registers each checkout and its development, test and release branches. Edit the planner files and configure an executor and slice verifier. The scaffold reads structured build, deployment and acceptance reports from its `evidence` directory. It waits while a report is absent and validates every candidate version when it arrives. Replace the file adapters with commands or plugins when integrating a planning model or querying CI directly. A logical slice may target multiple registered repositories. Dependencies must complete across all repository units before dependent units start. Each repository integrates the approved work in dependency order.
+Edit the generated files in `project-setup-full/`.
+
+1. In `delivery.json`, register each local checkout under `repositories` with its development, test and release branches. For a single repository, keep its entry and update the repository IDs in the plan.
+2. Set `executor` to an installed and authenticated coding assistant. Set `slice_verifier.command` to the actual slice test command for your project. [GitHub Copilot CLI example](adapters.md#connect-github-copilot-cli)
+3. Write the requirement in `requirement.md`. For the default file planner, edit `outline.md`, `questions.json`, `design.md` and `plan.example.json` to supply the design and slice plan. A model-driven planner can also reference registered repositories.
+
+Start the iteration in the same terminal and follow the review and verification steps in the local dashboard.
+
+~~~sh
+python -m delivery_orchestrator run --config project-setup-full/delivery.json --requirement project-setup-full/requirement.md --title "My delivery" --ui
+~~~
+
+A slice can target multiple registered repositories. All units of a prerequisite slice must finish before dependent work starts. Each repository integrates the approved work in dependency order. Use command or plugin adapters to integrate a planning model or query CI directly.
 
 The local forge records a local handoff suitable for development and rehearsal. The GitHub forge uses Git HTTPS authentication and GitHub CLI with distinct test and release targets. It observes a human merge and records the candidate and merge commits. Teams can use a structured plugin for other code hosts. Multi-repository requests are recorded separately for reconciliation after a partial failure.
 
 ### Supply local verification reports
 
-With the default file adapters, have CI or your verification tool check the iteration's candidates before writing reports into `project-setup/evidence/`. If the dashboard waits at build, deployment, or acceptance, check whether the corresponding report has been produced.
+With the default file adapters, have CI or your verification tool check the iteration's candidates before writing reports into `project-setup-full/evidence/`. If the dashboard waits at build, deployment, or acceptance, check whether the corresponding report has been produced.
 
 Run `python -m delivery_orchestrator status ITERATION_ID` from the cockpit directory and use `candidates` to identify the candidate commit for each repository. The following `acceptance.json` example shows the required shape. Replace the repository IDs, commits, and case result with those verified by your tools.
 

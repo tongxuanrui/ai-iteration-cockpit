@@ -12,12 +12,25 @@ python -m delivery_orchestrator demo --full --ui --fail-first
 
 ## 接自己的仓库
 
+在驾驶舱项目根目录执行下面的命令。准备 Python 3.11 或更高版本、Git，以及要接入的本地 Git 仓库。目标仓库应已有提交和配置中使用的分支。
+
 ~~~powershell
-python -m delivery_orchestrator init project-setup --full
-python -m delivery_orchestrator run --config project-setup/delivery.json --requirement project-setup/requirement.md --title "我的迭代" --ui
+python -m delivery_orchestrator init project-setup-full --full
 ~~~
 
-生成后先编辑配置，再运行第二条。配置版本为 `schema: 2`。把每个仓库的本地路径、开发基线、测试目标分支、发布目标分支填入 `repositories`，再填写执行器和切片验收命令。脚手架自带文件适配器，可以先编辑 `outline.md`、`questions.json`、`design.md` 和 `plan.example.json` 来导入团队已有方案，工具跑通后可换成模型驱动的命令或插件。按团队习惯调整 `workflow.slice_sop` 和授权代办策略。仓库登记与 SOP 连同需求、初始分支提交固定在本次迭代。模型生成的计划只能引用已登记仓库。
+在生成的 `project-setup-full/` 中编辑这些文件。
+
+1. 在 `delivery.json` 的 `repositories` 中登记每个本地仓库及其开发基线、测试目标分支和发布目标分支。如果本轮只涉及一个仓库，保留对应的条目，并同步修改计划里的仓库标识。
+2. 将 `executor` 配为已安装并通过登录验证的编码助手，将 `slice_verifier.command` 改为项目实际使用的切片测试命令。 [GitHub Copilot CLI 接入示例](adapters.zh-CN.md#接入-github-copilot-cli)
+3. 在 `requirement.md` 写需求。使用默认文件规划器时，编辑 `outline.md`、`questions.json`、`design.md` 和 `plan.example.json` 来提供方案与切片计划。模型生成的计划也只能引用已登记的仓库。
+
+配置好后，在同一个终端启动迭代，按本地网页提示评审和验收。
+
+~~~powershell
+python -m delivery_orchestrator run --config project-setup-full/delivery.json --requirement project-setup-full/requirement.md --title "我的迭代" --ui
+~~~
+
+可按团队习惯调整 `workflow.slice_sop` 和授权代办策略。仓库登记与 SOP 连同需求、初始分支提交固定在本次迭代。
 
 `plan.example.json` 是规划工具应返回的示例。切片可以覆盖多个仓库，同一个切片的两个仓库分别产生执行单元。切片之间的 `needs` 等待前置切片的全部单元完成。同仓库的后置切片继承依赖链上的提交。跨仓库代码按各自依赖顺序集成，各仓库独立生成候选提交。
 
@@ -27,7 +40,7 @@ python -m delivery_orchestrator run --config project-setup/delivery.json --requi
 
 ### 本地核验报告怎样填写
 
-使用默认的文件适配器时，先让 CI 或验收工具核对本轮候选版本，再写入 `project-setup/evidence/`。窗口停在构建、部署或验收阶段且显示等待时，检查相应报告是否已经生成。
+使用默认的文件适配器时，先让 CI 或验收工具核对本轮候选版本，再写入 `project-setup-full/evidence/`。窗口停在构建、部署或验收阶段且显示等待时，检查相应报告是否已经生成。
 
 在驾驶舱目录运行 `python -m delivery_orchestrator status 迭代编号`，用 `candidates` 核对本轮各仓库的候选提交。下面是 `acceptance.json` 的最小示例。将仓库标识、候选提交和用例结果换成工具实际核验的内容。
 

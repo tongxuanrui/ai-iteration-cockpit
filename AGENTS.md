@@ -24,7 +24,7 @@ The demo prints the local URL and iteration ID. Use `--no-browser` on the demo c
 | Mode | Generate | Edit before running |
 | --- | --- | --- |
 | Single repository, schema 1 | `python -m delivery_orchestrator init project-setup` | Edit `delivery.json`, `requirement.md`, and `plan.json`. Set the target checkout, base branch, executor, and actual `verifier.command`. |
-| Multi-repository, schema 2 | `python -m delivery_orchestrator init project-setup-full --full` | Edit `delivery.json`, the requirement, planner files, and `plan.example.json`. Register Git checkouts and branch targets, configure `slice_verifier.command`, and connect build, deployment, and acceptance evidence. |
+| Full delivery, schema 2 (one or more repositories) | `python -m delivery_orchestrator init project-setup-full --full` | Edit `delivery.json`, the requirement, planner files, and `plan.example.json`. Register Git checkouts and branch targets, configure `slice_verifier.command`, and connect build, deployment, and acceptance evidence. |
 
 Pass `--plan` to `run` in schema 1. In schema 2, the planner adapter supplies the plan.
 
