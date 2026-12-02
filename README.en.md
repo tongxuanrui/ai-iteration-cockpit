@@ -11,22 +11,21 @@ AI Iteration Cockpit is an open-source delivery orchestration scaffold with a lo
 
 ## Where to use it
 
-The cockpit works with software projects managed in Git. A **Git repository** is an independently versioned set of code and its commit history. Count the Git repositories that need to change in the iteration.
+The cockpit works with software projects managed in Git. The warehouse cycle-count workflow is a fictional demo.
 
-- **Single repository** means changing one Git repository. A frontend and backend in the same repository still count as one.
-- **Multiple repositories** means changing two or more independent Git repositories in one iteration, such as separate frontend and backend repositories.
+- **Add a feature or fix a bug.** For example, add input validation to an order API. Give the coding agent an allowed file scope and verify the result with your test command.
 
-The warehouse management system cycle-count workflow is a fictional demo. Connect a real project with your own requirements and local Git checkouts.
+- **Coordinate changes to a frontend and backend.** For example, have the backend expose a new field before the frontend starts using it. Schedule the tasks by dependency and verify the commits in each affected repository.
 
-| Your situation | How to use it |
-| --- | --- |
-| Add a feature or fix a bug in one repository | For example, add input validation to an order API. Set the allowed file scope and test command, let the coding agent implement the change, and inspect the verified candidate commit. |
-| Change a frontend and backend together | For example, have the backend expose a new field before the frontend starts using it. Define the dependency in one iteration and verify each repository's candidate commit. |
-| Review a release with your team | Review the design, approve high-risk changes, and check which candidate commits the build, deployment, and acceptance evidence refers to. |
+- **Review a release with your team.** Approve the design and high-risk changes, then check which commits the build, deployment, and acceptance results refer to.
 
-**To try it after downloading**, follow the [offline demo](#run-the-demo). It uses bundled data and simulated execution and requires only Python.
+### What single and multiple repositories mean
 
-**To use it on an existing project**, follow the [repository integration guide](#connect-your-own-repository) to generate a configuration and set repository paths, requirements, execution, and verification. Start with local handoff and configure GitHub when you need remote pull requests.
+A **Git repository** is an independently versioned set of code and its commit history. An iteration that changes one Git repository is a single-repository delivery. An iteration that changes two or more independent Git repositories is a multi-repository delivery. A frontend and backend in the same Git repository still count as one.
+
+**Try it first.** Follow the [offline demo](#run-the-demo) with Python.
+
+**Connect your own project.** Follow the [integration guide](#connect-your-own-repository) to register local repositories and verification commands. Configure GitHub when you need remote pull requests.
 
 ## Run the demo
 
@@ -66,7 +65,9 @@ Omit `--full` for the basic workflow. To reopen an iteration, run `python -m del
 <details open>
 <summary>Requirements and technical design</summary>
 
-View and download the requirement outline and technical design. During design review, import a revised design and check its current version.
+View and download the requirement outline and technical design.
+
+During design review, import a revised design and check its current version.
 
 ![Requirement outline, technical design, and current design version](docs/images/wms-design.en.png)
 
@@ -75,7 +76,9 @@ View and download the requirement outline and technical design. During design re
 <details open>
 <summary>Cross-repository slice orchestration</summary>
 
-Independent service and console tasks can run in parallel. Dependent slices wait for their prerequisites. Each card shows its Git repository and allowed paths. Completed steps and the commit appear as they become available.
+Independent service and console tasks can run in parallel. Dependent slices wait for their prerequisites.
+
+Each card shows its Git repository and allowed paths. Completed steps and the commit appear as they become available.
 
 ![Four slices across two repositories grouped by dependency level](docs/images/wms-slices.en.png)
 
@@ -104,7 +107,17 @@ The full workflow prepares test and release requests for humans to merge. Produc
 
 ## Connect your own repository
 
-Choose **single-repository mode (schema 1)** when you already have a slice plan and want to verify one candidate. Choose **multi-repository mode (schema 2)** for design review, cross-repository dependencies, and test and release approvals. Use the default local handoff for the first integration. Run the commands from the cockpit repository.
+Configure the local Git repositories available to the work. Requirements and project structure usually determine which ones need changes. In the full workflow, the planner supplies the slice plan and can only reference registered repositories. The repository configuration can be reused across iterations with different requirements or plans.
+
+### Choose the delivery workflow
+
+- **Basic verification (schema 1).** You already have a slice plan and want to make and verify changes in one Git repository.
+
+- **Full delivery (schema 2).** Use it for design review, dependency-based orchestration, or test and release evidence. It accepts one or more Git repositories.
+
+### Start with basic verification
+
+Use the default local handoff for a first integration. Run these commands from the cockpit repository.
 
 ~~~sh
 python -m delivery_orchestrator init project-setup
@@ -123,7 +136,7 @@ Before the first integration, confirm that your executor can save a file in a di
 
 ### Bring a locally verified commit back to your project
 
-Run `python -m delivery_orchestrator status ITERATION_ID` from the cockpit directory. In single-repository mode, look for `candidate.workspace` and `candidate.commit`. In multi-repository mode, find the checkout path and commit for each repository under `candidates`. The default state directory is `.delivery`. If you started with `--state-dir`, pass the same path before the subcommand when checking or reopening the iteration.
+Run `python -m delivery_orchestrator status ITERATION_ID` from the cockpit directory. For basic verification, look for `candidate.workspace` and `candidate.commit`. For full delivery, find the checkout path and commit for each repository under `candidates`. The default state directory is `.delivery`. If you started with `--state-dir`, pass the same path before the subcommand when checking or reopening the iteration.
 
 Open a terminal in the corresponding target repository with a clean working tree. Replace the example path below with the absolute candidate checkout path and fetch the commit onto a new review branch.
 
@@ -136,8 +149,8 @@ Review the diff and rerun your project tests on that branch. For multi-repositor
 
 ### Configure multiple repositories or GitHub
 
-- **Multiple repositories** — Run `python -m delivery_orchestrator init project-setup-full --full`. Register each Git checkout and its baseline, test, and release branches. Configure planning, execution, and evidence adapters, then run using the configuration and requirement. [Full workflow setup](docs/full-delivery.md)
-- **GitHub handoff** — For a single repository, set `publisher.kind` to `github` and `publisher.repository` to `OWNER/REPO`. Configure Git HTTPS authentication and sign in to GitHub CLI. The approved candidate becomes an iteration branch and a pull request for human review and merge. The full workflow uses its `forge` configuration for separate test and release targets. [Full workflow GitHub configuration](docs/full-delivery.md#configure-a-delivery)
+- **Full delivery** — Run `python -m delivery_orchestrator init project-setup-full --full`. Register each Git checkout and its baseline, test, and release branches. Configure planning, execution, and evidence adapters, then run using the configuration and requirement. [Full workflow setup](docs/full-delivery.md)
+- **GitHub handoff** — For basic verification, set `publisher.kind` to `github` and `publisher.repository` to `OWNER/REPO`. Configure Git HTTPS authentication and sign in to GitHub CLI. The approved candidate becomes an iteration branch and a pull request for human review and merge. The full workflow uses its `forge` configuration for separate test and release targets. [Full workflow GitHub configuration](docs/full-delivery.md#configure-a-delivery)
 - **Your tools** — Basic executors, verifiers, and publishers implement a small interface. Full workflow adapters can exchange structured JSON through a command or Python plugin to connect planning, CI evidence, acceptance, and code hosting. [Basic adapter contracts](docs/adapters.md) · [Structured adapters](docs/full-delivery.md#extend-the-workflow)
 
 The dashboard is intended for one local operator. Configure trusted commands and plugins because they run with local privileges. Keep credentials in your tool's credential store or environment.
