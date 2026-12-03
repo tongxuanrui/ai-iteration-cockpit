@@ -8,9 +8,9 @@ AI Iteration Cockpit 从一份迭代需求出发，编排方案、任务、编�
 
 **退货包裹先到，申请后补**
 
-从准备代码和配置开始，实际运行一轮需求澄清、开发、测试与人工签收。最后演示怎样把同一套配置替换成你自己的项目。全长 6 分 20 秒，1080p。
+从准备代码和配置开始，实际运行一轮需求澄清、开发、测试与人工签收。最后演示怎样把同一套配置替换成你自己的项目。全长 6 分 04 秒，1080p。
 
-https://github.com/user-attachments/assets/e82d842c-28f6-40d5-bfbb-281729aa019d
+https://github.com/user-attachments/assets/b6bd7846-dd99-4c3a-b19f-773084f244fa
 
 [在 GitHub 打开视频](https://github.com/tongxuanrui/ai-iteration-cockpit/pull/1) · [跟着视频做一轮](#跟着视频做一轮) · [换成自己的项目](#换成自己的项目)
 
@@ -21,17 +21,17 @@ https://github.com/user-attachments/assets/e82d842c-28f6-40d5-bfbb-281729aa019d
 | 00:45 | 准备练习项目 |
 | 01:11 | 登记仓库、分支和工具 |
 | 01:42 | 启动本轮迭代 |
-| 02:08 | 确认业务规则 |
-| 02:30 | 审核技术方案 |
-| 02:47 | 查看任务依赖 |
-| 03:12 | 核对候选提交 |
-| 03:33 | 交给测试 |
-| 03:56 | 构建、部署与自动验收 |
-| 04:16 | 复跑退货案例 |
-| 04:38 | 补人工验收证据 |
-| 05:01 | 确认交付 |
-| 05:23 | 换成自己的项目 |
-| 05:52 | 接 GitHub 和 CI |
+| 01:51 | 确认业务规则 |
+| 02:13 | 审核技术方案 |
+| 02:31 | 查看任务依赖 |
+| 02:56 | 核对候选提交 |
+| 03:17 | 交给测试 |
+| 03:39 | 构建、部署与自动验收 |
+| 04:00 | 复跑退货案例 |
+| 04:21 | 补人工验收证据 |
+| 04:44 | 确认交付 |
+| 05:07 | 换成自己的项目 |
+| 05:36 | 接 GitHub 和 CI |
 
 ## 跟着视频做一轮
 
@@ -58,7 +58,9 @@ python ../return-practice/return-desk/scenario.py --baseline
 python -m delivery_orchestrator --state-dir ../return-practice/state run --config ../return-practice/setup/delivery.json --requirement ../return-practice/setup/requirement.md --title "让退货包裹先收件，再补关联申请" --ui
 ~~~
 
-终端会打印迭代编号和本地访问地址。网页打开后保持终端运行。中途关闭时，用相同状态目录和编号执行 `python -m delivery_orchestrator --state-dir ../return-practice/state serve 迭代编号` 继续。
+启动后，打开终端显示的本地地址，进入驾驶舱查看本轮进度。使用时保持终端运行。
+
+**中断后继续。** 用终端打印的迭代编号和相同的状态目录执行 `python -m delivery_orchestrator --state-dir ../return-practice/state serve 迭代编号` 继续。
 
 ### 3. 先拍板，再让编码助手动手
 
