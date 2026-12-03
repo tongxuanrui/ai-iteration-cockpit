@@ -2,64 +2,131 @@
 
 [English](iteration-walkthrough.md) · [项目首页](../README.md)
 
-AI Iteration Cockpit 从一份迭代需求出发，编排方案、任务、编码、验证和交付。本页先看一轮从需求文档启动的真实本地迭代，再提供可直接运行的离线练习。
+AI Iteration Cockpit 从一份迭代需求出发，编排方案、任务、编码、验证和交付。先跟着视频接入一个练习项目，再把配置换成自己的项目。页面下方也提供内置离线演示。
 
 ## 视频教程
 
-**给待处理申请加超时提醒**
+**退货包裹先到，申请后补**
 
-同事提交申请后，迟迟没人处理。这次迭代让系统把超时提醒放到处理人的收件箱，已经处理的不用催，同一张申请也只提醒一次。视频从需求文档开始，录下规则确认、任务编排、实际代码改动和本地验收。全长 1 分 41 秒，1080p。
+从准备代码和配置开始，实际运行一轮需求澄清、开发、测试与人工签收。最后演示怎样把同一套配置替换成你自己的项目。全长 6 分 20 秒，1080p。
 
-https://github.com/user-attachments/assets/8794d829-2654-4199-9277-6f080b78197c
+https://github.com/user-attachments/assets/e82d842c-28f6-40d5-bfbb-281729aa019d
 
-[在 GitHub 打开视频](https://github.com/tongxuanrui/ai-iteration-cockpit/pull/1)
+[在 GitHub 打开视频](https://github.com/tongxuanrui/ai-iteration-cockpit/pull/1) · [跟着视频做一轮](#跟着视频做一轮) · [换成自己的项目](#换成自己的项目)
 
 | 时间 | 内容 |
 | --- | --- |
-| 00:00 | 填写需求文档 |
-| 00:13 | 启动驾驶舱 |
-| 00:21 | 确认超时阈值 |
-| 00:30 | 评审技术方案 |
-| 00:41 | 确认任务和改动范围 |
-| 00:51 | 查看实际代码差异 |
-| 01:00 | 交接待验收版本 |
-| 01:10 | 核对测试结果 |
-| 01:20 | 确认本地交付 |
-| 01:29 | 取回代码并复跑两次扫描 |
+| 00:00 | 看原流程怎么卡住 |
+| 00:18 | 写需求和验收条件 |
+| 00:45 | 准备练习项目 |
+| 01:11 | 登记仓库、分支和工具 |
+| 01:42 | 启动本轮迭代 |
+| 02:08 | 确认业务规则 |
+| 02:30 | 审核技术方案 |
+| 02:47 | 查看任务依赖 |
+| 03:12 | 核对候选提交 |
+| 03:33 | 交给测试 |
+| 03:56 | 构建、部署与自动验收 |
+| 04:16 | 复跑退货案例 |
+| 04:38 | 补人工验收证据 |
+| 05:01 | 确认交付 |
+| 05:23 | 换成自己的项目 |
+| 05:52 | 接 GitHub 和 CI |
 
-## 从自己的需求文档开始
+## 跟着视频做一轮
 
-视频用示例申请系统和虚构记录走了一轮真实的本地迭代。规划器和编码执行器都调用 GitHub Copilot CLI，收件箱使用测试数据，结果交付为本地候选提交。接入自己的项目时，沿用下面的步骤，换成你的代码目录、需求文档和测试命令。
+案例是「退货包裹先到了，顾客还没填申请」。我们让系统先登记包裹，顾客补填后再把两条记录对上。收件时间保持原样，重扫包裹和重复提交关联都只记录一次。
 
-1. **准备代码和工具。** 选择本轮要改的代码目录。这里的 Git 仓库指用 Git 管理代码和版本历史的项目目录。在驾驶舱项目目录生成完整交付配置。
+练习使用虚构的退货数据。GitHub Copilot CLI 负责规划文字和实际代码改动，示例配置约定两个文件的改动范围和依赖。驾驶舱负责安排执行顺序、收集测试结果和等待人工确认。视频走的是本地交付。
+
+### 1. 准备代码目录和配置目录
+
+先装好 Python 3.11 或更新版本、Git 和已登录的 GitHub Copilot CLI。在驾驶舱项目根目录执行下面两条命令。macOS 或 Linux 如果使用 `python3`，把命令开头的 `python` 换成 `python3`。
+
+~~~sh
+python examples/return-intake/prepare.py ../return-practice
+python ../return-practice/return-desk/scenario.py --baseline
+~~~
+
+脚本创建一个独立的 Git 项目 `return-desk/` 和一套 `setup/` 配置，不需要准备测试账号或业务数据。旧版应显示「旧流程拒收。当前收件记录：0 条。」如果系统找不到 Copilot CLI，给第一条命令加 `--copilot "<执行文件绝对路径>"`。 [示例代码和准备脚本](../examples/return-intake)
+
+### 2. 写需求，发起迭代
+
+打开 `return-practice/setup/requirement.md`，看看这个案例怎么写背景、改动、待确认规则和验收条件。配置文件 `setup/delivery.json` 指向代码目录、分支和研发工具。配置和需求都已准备好，可以直接运行。 [示例需求文档](../examples/return-intake/requirement.md)
+
+~~~sh
+python -m delivery_orchestrator --state-dir ../return-practice/state run --config ../return-practice/setup/delivery.json --requirement ../return-practice/setup/requirement.md --title "让退货包裹先收件，再补关联申请" --ui
+~~~
+
+终端会打印迭代编号和本地访问地址。网页打开后保持终端运行。中途关闭时，用相同状态目录和编号执行 `python -m delivery_orchestrator --state-dir ../return-practice/state serve 迭代编号` 继续。
+
+### 3. 先拍板，再让编码助手动手
+
+1. 在**待拍板**选择「保留原收件记录，另存关联」。例如包裹 09:15 收件，10:00 补退货申请，收件时间仍然是 09:15。
+2. 核对技术方案是否说明常规收件、重复操作和错误匹配，确认后查看**切片编排**。
+3. 确认「先登记收件、再关联申请」的顺序。第一个任务只修改 `receipts.py`，第二个只修改 `matching.py`。两个任务按依赖完成后，核对**候选版本证据**里的提交号。
+
+### 4. 看验收证据，确认交付
+
+1. 批准创建测试请求，确认本地测试交接。示例会编译代码、把候选版复制到单独的测试目录，并执行 9 项自动测试。真实项目应使用自己的构建和测试环境。
+2. 出现人工验收卡后，在另一个终端运行下方命令。核对重复扫描与重复关联都只有一条记录、错误匹配被拒绝、原收件时间仍是 09:15。真实结果填入「确认人工验收证据」。
 
    ~~~sh
-   python -m delivery_orchestrator init project-setup-full --full
+   python ../return-practice/test-environment/scenario.py
    ~~~
 
-   在 `project-setup-full/delivery.json` 登记 Git 工作区，配置 `planner`、`executor`、`slice_verifier` 和 `checks`。想从一份需求生成方案和任务时，用模型规划器。已有方案和计划时，可以使用默认文件规划器。 [完整交付配置](full-delivery.zh-CN.md#接自己的仓库) · [规划与验收接口](full-delivery.zh-CN.md#结构化适配器) · [Copilot CLI 执行器](adapters.zh-CN.md#接入-github-copilot-cli)
-2. **填写本轮需求。** 在 `project-setup-full/requirement.md` 说明想改什么、允许改动的范围和验收条件。尚未决定的规则也可以写清楚，留到待拍板时确认。
+3. 核对证据对应本轮的提交号，再批准创建发布请求。完成本地发布交接和签收后，按指南取回候选提交并复跑测试。 [取回候选提交](../README.md#取回本地验收通过的提交)
 
-   ~~~md
-   # 给迟迟没人处理的申请加提醒
+## 换成自己的项目
 
-   同事提交申请后，有时过了一两天还没人接手。
-   请让系统定期检查待处理申请，把超时提醒放到处理人的收件箱。
+先选一项有明确验收条件的小改动。比如「报销单补材料后恢复审核」，可以像退货例子一样写清旧状态、恢复条件、重复提交和旧功能回归。行业和系统不同，业务规则由你的团队决定。
 
-   - 只有待处理申请才提醒。已处理的申请，即使等了很久也不提醒。
-   - 提交满多久算超时？24 小时还是 48 小时，等负责人确认。
-   - 重复扫描时，同一申请只提醒一次。
+在驾驶舱根目录生成配置模板。配置中的分支名按目标项目填写。
 
-   验收用审批记录和收件箱结果逐条核对。
-   ~~~
-3. **把文档交给驾驶舱。** 配置完成后运行下面这条命令，打开终端打印的本地网页。
+~~~sh
+python -m delivery_orchestrator init project-setup-full --full
+~~~
 
-   ~~~sh
-   python -m delivery_orchestrator run --config project-setup-full/delivery.json --requirement project-setup-full/requirement.md --title "给迟迟没人处理的申请加提醒" --ui
-   ~~~
+| 你要接入什么 | 配置位置 | 如何确认填对了 |
+| --- | --- | --- |
+| 本轮要改的代码 | `repositories.<项目名>.repo`、`base`、`test_base`、`release_base` | `repo` 指向目标项目的 Git 工作目录，相对路径以 `delivery.json` 为起点。确认起始分支、测试分支、发布分支都存在。同一个 Git 项目里有多个模块时，仍登记为一个仓库。 |
+| 需求和验收条件 | `requirement.md` | 写清改动前后的行为、允许改动的范围，以及什么结果算通过。每轮传入对应的需求文档。 |
+| 规划与编码 | `planner`、`executor` | 先在终端确认助手能运行。希望从需求生成方案和任务，接模型规划器。已有方案与切片计划时，可以用文件规划器导入。 |
+| 切片内的验证 | `slice_verifier.command` | 填项目实际的测试命令，例如 Python 的单元测试，或项目已有的 Maven、npm 测试命令。确保命令从被改代码的工作目录运行。 |
+| 交付验收 | `checks.build_check`、`checks.deploy_check`、`checks.acceptance` | 由本地检查脚本或 CI 提供真实结果。每份结果应写明实际检查过的候选提交；人工用例要填核对证据。 |
 
-4. **在待拍板确认规则、方案和计划。** 视频中选择提交满 24 小时就提醒。核对技术方案、允许改动的文件和任务依赖后，确认执行计划。驾驶舱先调度筛选任务，再调度收件箱提醒和去重任务，并用配置好的测试命令核验每项改动。
-5. **验收并取回结果。** 到**候选版本证据**核对代码提交和验收结果。视频中的 6 项测试覆盖 24 小时边界、已处理申请、收件箱新增和重复扫描。取回候选代码后，第一次扫描新增一条，第二次新增零条。按页面完成本地交付，并可 [取回候选提交](../README.md#取回本地验收通过的提交)到新的评审分支。需要远端 PR 时，在配置中启用 GitHub 交付，实际合入由人工处理。 [GitHub 交付配置](full-delivery.zh-CN.md#接自己的仓库)
+配置模板含两个占位项目。只改一个项目时，保留需要的项目名，移除未使用的仓库配置。比如配置文件位于 `project-setup-full/`，目标项目在它的同级目录，可以把 `repositories.app` 填成下面这样。
+
+~~~json
+{
+  "repo": "../my-app",
+  "base": "main",
+  "test_base": "staging",
+  "release_base": "main",
+  "forge": { "kind": "local" }
+}
+~~~
+
+练习用的规划脚本和切片测试只对应退货示例。自己的项目应接入能读取你的需求和代码的规划器，并替换成自己的执行命令、测试命令和验收报告。项目还没有自动测试时，先为本轮改动写出可重复执行的核验命令，再把需要人工观察的部分列入验收。 [执行器接入示例](adapters.zh-CN.md#接入-github-copilot-cli)
+
+第一次可以保留 `forge.kind=local`，让流程到达可验收的候选提交。使用刚刚生成的配置启动真实项目。
+
+~~~sh
+python -m delivery_orchestrator run --config project-setup-full/delivery.json --requirement project-setup-full/requirement.md --title "我的第一轮迭代" --ui
+~~~
+
+### 接 GitHub 和 CI
+
+本地检查跑通后，在各目标仓库的配置中把 `forge` 改为 `{"kind":"github","repository":"OWNER/REPO"}`，并完成 Git HTTPS 和 GitHub CLI 认证。测试和发布使用各自的目标分支。驾驶舱创建测试 PR、观察人工合入、根据证据进行验收，验收通过后再创建发布 PR。由仓库授权人员审核和合入。 [完整交付配置](full-delivery.zh-CN.md#接自己的仓库)
+
+默认文件验收适配器会从配置目录的 `evidence/` 读取 `build_check.json`、`deploy_check.json` 和 `acceptance.json`。已有 CI 可以生成这些报告，也可以用命令适配器查询。报告的 `versions` 用配置里的项目名映射实际验证过的提交；功能报告还应包括各项用例。部署在测试环境里的代码与候选不一致时，先核对测试部署来源，再重新出具报告。 [报告格式与适配器](full-delivery.zh-CN.md#结构化适配器)
+
+| 停在什么地方 | 去哪里看 |
+| --- | --- |
+| 还没开始改代码 | 到**待拍板**查未确认的规则、技术方案或切片计划。 |
+| 切片失败 | 查**运行记录**里的失败步骤。若只显示命令退出码，可从 `status` 找到该切片的工作区，在同一目录复跑出错的测试命令，然后按页面重试。 |
+| 等待构建、部署或验收 | 确认测试环境或 CI 已产生本轮的报告，并核对**候选版本证据**中的提交号。 |
+| 已跑完自动测试，仍未生成发布请求 | 到**验收台账**查失败用例和待人工核对项。修复后复测，人工项填写可核对的证据。 |
 
 ## 启动离线演示
 

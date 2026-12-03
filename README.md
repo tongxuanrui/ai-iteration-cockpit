@@ -9,13 +9,13 @@
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**视频教程** · 给待处理申请加超时提醒，从需求文档到验收（1 分 41 秒，1080p）
+**视频教程** · 退货包裹先到，申请后补。从接入项目到完成验收（6 分 20 秒，1080p）
 
-https://github.com/user-attachments/assets/8794d829-2654-4199-9277-6f080b78197c
+https://github.com/user-attachments/assets/e82d842c-28f6-40d5-bfbb-281729aa019d
 
 ## 可以用在哪些项目
 
-适用于用 Git 管理代码的软件项目。比如给待处理申请加超时提醒、修复重复提交，或同时调整后端 API 和前端页面。
+适用于用 Git 管理代码的软件项目。比如改造退货登记流程、防止重复提交，或同时调整后端 API 和前端页面。
 
 - **你提供需求。** 写清想实现的改动和验收条件，配置本轮涉及的 Git 仓库和研发工具。
 - **驾驶舱推进开发。** 逐步澄清需求，取得方案和任务计划，按依赖调度编码助手。把构建、部署和功能验收结果关联到候选提交。
