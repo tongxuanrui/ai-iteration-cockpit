@@ -9,9 +9,9 @@
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**视频教程** · 退货包裹先到，申请后补。从接入项目到完成验收（6 分 04 秒，1080p）
+**视频教程** · 把一份已确认的需求交给驾驶舱，看到代码怎么开发和验收（3 分 18 秒，1080p）
 
-https://github.com/user-attachments/assets/b6bd7846-dd99-4c3a-b19f-773084f244fa
+https://github.com/user-attachments/assets/a0996c3d-8d7b-46bf-bb9c-22e39b9f0d33
 
 ## 可以用在哪些项目
 

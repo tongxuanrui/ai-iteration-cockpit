@@ -8,30 +8,27 @@ AI Iteration Cockpit 从一份迭代需求出发，编排方案、任务、编�
 
 **退货包裹先到，申请后补**
 
-从准备代码和配置开始，实际运行一轮需求澄清、开发、测试与人工签收。最后演示怎样把同一套配置替换成你自己的项目。全长 6 分 04 秒，1080p。
+把一份已经确认的需求交给驾驶舱，跟着录屏看它怎么整理需求大纲、提出技术方案、安排开发，再把测试和人工验收关联到同一个候选提交。项目接入方式放在视频末尾。全长 3 分 18 秒，1080p。
 
-https://github.com/user-attachments/assets/b6bd7846-dd99-4c3a-b19f-773084f244fa
+https://github.com/user-attachments/assets/a0996c3d-8d7b-46bf-bb9c-22e39b9f0d33
 
 [在 GitHub 打开视频](https://github.com/tongxuanrui/ai-iteration-cockpit/pull/1) · [跟着视频做一轮](#跟着视频做一轮) · [换成自己的项目](#换成自己的项目)
 
 | 时间 | 内容 |
 | --- | --- |
-| 00:00 | 看原流程怎么卡住 |
-| 00:18 | 写需求和验收条件 |
-| 00:45 | 准备练习项目 |
-| 01:11 | 登记仓库、分支和工具 |
-| 01:42 | 启动本轮迭代 |
-| 01:51 | 确认业务规则 |
-| 02:13 | 审核技术方案 |
-| 02:31 | 查看任务依赖 |
-| 02:56 | 核对候选提交 |
-| 03:17 | 交给测试 |
-| 03:39 | 构建、部署与自动验收 |
-| 04:00 | 复跑退货案例 |
-| 04:21 | 补人工验收证据 |
-| 04:44 | 确认交付 |
-| 05:07 | 换成自己的项目 |
-| 05:36 | 接 GitHub 和 CI |
+| 00:00 | 从已确认的需求开始 |
+| 00:17 | 把需求交给驾驶舱 |
+| 00:30 | 查看规划器提取的需求大纲 |
+| 00:44 | 审核技术方案 |
+| 01:00 | 查看任务依赖 |
+| 01:18 | 核对候选提交 |
+| 01:32 | 交给测试 |
+| 01:48 | 构建、部署与自动验收 |
+| 02:05 | 核对实际退货结果 |
+| 02:21 | 补人工验收证据 |
+| 02:36 | 确认交付并复验 |
+| 02:50 | 换成自己的项目 |
+| 03:05 | 接 GitHub 和 CI |
 
 ## 跟着视频做一轮
 
@@ -50,9 +47,9 @@ python ../return-practice/return-desk/scenario.py --baseline
 
 脚本创建一个独立的 Git 项目 `return-desk/` 和一套 `setup/` 配置，不需要准备测试账号或业务数据。旧版应显示「旧流程拒收。当前收件记录：0 条。」如果系统找不到 Copilot CLI，给第一条命令加 `--copilot "<执行文件绝对路径>"`。 [示例代码和准备脚本](../examples/return-intake)
 
-### 2. 写需求，发起迭代
+### 2. 提交已确认的需求
 
-打开 `return-practice/setup/requirement.md`，看看这个案例怎么写背景、改动、待确认规则和验收条件。配置文件 `setup/delivery.json` 指向代码目录、分支和研发工具。配置和需求都已准备好，可以直接运行。 [示例需求文档](../examples/return-intake/requirement.md)
+打开 `return-practice/setup/requirement.md`，查看这份已定稿的练习需求。原收件记录怎么处理，已经写在业务规则里。开源版启动时用 `--requirement` 指定这份本地文件。配置文件 `setup/delivery.json` 指向代码目录、分支和研发工具。配置和需求都已准备好，可以直接运行。 [示例需求文档](../examples/return-intake/requirement.md)
 
 ~~~sh
 python -m delivery_orchestrator --state-dir ../return-practice/state run --config ../return-practice/setup/delivery.json --requirement ../return-practice/setup/requirement.md --title "让退货包裹先收件，再补关联申请" --ui
@@ -62,10 +59,10 @@ python -m delivery_orchestrator --state-dir ../return-practice/state run --confi
 
 **中断后继续。** 用终端打印的迭代编号和相同的状态目录执行 `python -m delivery_orchestrator --state-dir ../return-practice/state serve 迭代编号` 继续。
 
-### 3. 先拍板，再让编码助手动手
+### 3. 审核技术方案和任务计划
 
-1. 在**待拍板**选择「保留原收件记录，另存关联」。例如包裹 09:15 收件，10:00 补退货申请，收件时间仍然是 09:15。
-2. 核对技术方案是否说明常规收件、重复操作和错误匹配，确认后查看**切片编排**。
+1. 到**需求与技术方案**查看规划器整理的需求大纲，核对业务规则和验收条件。练习的第一张待拍板是技术方案评审。
+2. 核对实现方案能否保留原收件记录，并处理常规收件、重复操作和错误匹配。到**待拍板**批准方案，再查看**切片编排**。
 3. 确认「先登记收件、再关联申请」的顺序。第一个任务只修改 `receipts.py`，第二个只修改 `matching.py`。两个任务按依赖完成后，核对**候选版本证据**里的提交号。
 
 ### 4. 看验收证据，确认交付
@@ -92,7 +89,7 @@ python -m delivery_orchestrator init project-setup-full --full
 | 你要接入什么 | 配置位置 | 如何确认填对了 |
 | --- | --- | --- |
 | 本轮要改的代码 | `repositories.<项目名>.repo`、`base`、`test_base`、`release_base` | `repo` 指向目标项目的 Git 工作目录，相对路径以 `delivery.json` 为起点。确认起始分支、测试分支、发布分支都存在。同一个 Git 项目里有多个模块时，仍登记为一个仓库。 |
-| 需求和验收条件 | `requirement.md` | 写清改动前后的行为、允许改动的范围，以及什么结果算通过。每轮传入对应的需求文档。 |
+| 需求和验收条件 | `requirement.md` | 发起迭代前，先确认改动前后的行为、范围和验收条件。每轮用 `--requirement` 提交对应的文件。如果规划器发现冲突或遗漏，可在**待拍板**请负责人补充。 |
 | 规划与编码 | `planner`、`executor` | 先在终端确认助手能运行。希望从需求生成方案和任务，接模型规划器。已有方案与切片计划时，可以用文件规划器导入。 |
 | 切片内的验证 | `slice_verifier.command` | 填项目实际的测试命令，例如 Python 的单元测试，或项目已有的 Maven、npm 测试命令。确保命令从被改代码的工作目录运行。 |
 | 交付验收 | `checks.build_check`、`checks.deploy_check`、`checks.acceptance` | 由本地检查脚本或 CI 提供真实结果。每份结果应写明实际检查过的候选提交；人工用例要填核对证据。 |

@@ -48,20 +48,15 @@ def run_planner(executable: str, request: dict) -> dict:
         return text
 
     if phase == "outline":
-        return {
-            "content": ask("用 5 行以内的中文说明原流程、这次要做什么、验收时该看什么。"),
-            "questions": [{
-                "id": "receipt-policy",
-                "title": "后补退货申请时，怎么处理原收件记录？",
-                "options": {"preserve": "保留原收件记录，另存关联", "revise": "先修改需求和验收条件"},
-            }],
-        }
+        return {"content": ask("用 5 行以内的中文总结已确认的业务规则。说明旧流程、本轮改动和验收条件，"
+                               "准确保留原收件记录的约束。")}
+
     if phase == "design":
-        choice = request["answers"]["receipt-policy"]["option"]
-        if choice != "preserve":
-            raise ValueError("The tutorial tests assume the original receipt is preserved. Revise the requirement and tests before running the other policy.")
-        return {"content": ask("用简短的中文写出方案，分别说明收件、后补关联和异常。保留原收件记录，"
-                               "保留已有正常收件行为，说明两项任务的依赖和怎么验收。最多 260 字。")}
+        return {"content": ask("业务规则已确认。练习项目的两个业务模块都是本地 Python 代码。"
+                               "收件只改 receipts.py 的 receive 函数，允许申请号为空并保留重复扫描逻辑。"
+                               "后补关联只改 matching.py 的 associate 函数，用现有 links 字典另存关系，原收件记录保持原样。"
+                               "基于已有的 test_returns.py 验证正常收件、重复操作、错配和旧流程。"
+                               "用四行中文分别交代收件、关联、依赖和验证，明确写出两个业务文件名。")}
 
     # The model supplies the implementation notes. The training project fixes file ownership
     # and the dependency so its two independent verification commands stay reproducible.
