@@ -9,9 +9,9 @@
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**视频教程** · 把一份已确认的需求交给驾驶舱，看到代码怎么开发和验收（3 分 14 秒，1080p）
+**视频教程** · 把一份已确认的需求交给驾驶舱，看到代码怎么开发和验收（3 分 11 秒，1080p）
 
-https://github.com/user-attachments/assets/f8290396-ec35-4961-9b25-1659e33c3d3c
+https://github.com/user-attachments/assets/91e2b1a3-7e58-492d-bb77-4613cd91e817
 
 ## 可以用在哪些项目
 
