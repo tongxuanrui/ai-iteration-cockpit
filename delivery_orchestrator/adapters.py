@@ -45,7 +45,14 @@ def command(config: dict) -> tuple[list[str], int]:
         raise DeliveryError("timeout_seconds must be between 1 and 86400")
     tool = sys.executable if argv[0] == "{python}" else shutil.which(argv[0])
     if os.name == "nt" and not Path(argv[0]).suffix and (not tool or Path(tool).suffix.lower() != ".exe"):
+        shim = Path(tool) if tool else None
         tool = shutil.which(argv[0] + ".exe")
+        if not tool and shim and shim.name.lower() == "codex.cmd":
+            entry = shim.parent / "node_modules" / "@openai" / "codex" / "bin" / "codex.js"
+            node = shim.with_name("node.exe")
+            node_executable = str(node) if node.is_file() else shutil.which("node.exe")
+            if node_executable and entry.is_file():
+                return [str(Path(node_executable).absolute()), str(entry.absolute()), *argv[1:]], timeout
     if not tool or (os.name == "nt" and Path(tool).suffix.lower() != ".exe"):
         raise DeliveryError(f"Use an executable available on this system: {argv[0]}")
     return [str(Path(tool).absolute()), *argv[1:]], timeout
