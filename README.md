@@ -130,7 +130,7 @@ python -m delivery_orchestrator init project-setup
 python -m delivery_orchestrator run --config project-setup/delivery.json --plan project-setup/plan.json --requirement project-setup/requirement.md --title "我的第一个迭代" --ui
 ~~~
 
-第一次接入时，先在一个临时 Git 仓库确认执行器能实际保存文件。Windows 上如果同名命令指向多个工具版本，可把 `executor.command` 的第一项改成实际可执行文件的绝对路径。
+第一次接入时，先在一个临时 Git 仓库确认执行器能实际保存文件。Windows 上通过 npm 安装 Codex CLI 时，可以沿用模板中的 `codex`，并确认 `node.exe` 可用。需要指定某个安装版本时，把 `executor.command` 的第一项改成对应可执行文件的绝对路径。
 
 ### 取回本地验收通过的提交
 

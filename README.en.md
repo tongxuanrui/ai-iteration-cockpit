@@ -126,7 +126,7 @@ python -m delivery_orchestrator init project-setup
 python -m delivery_orchestrator run --config project-setup/delivery.json --plan project-setup/plan.json --requirement project-setup/requirement.md --title "My first iteration" --ui
 ~~~
 
-Before the first integration, confirm that your executor can save a file in a disposable Git repository. On Windows, set the first item of `executor.command` to the executable's absolute path if the command name resolves to several installations.
+Before the first integration, confirm that your executor can save a file in a disposable Git repository. On Windows, an npm installation of Codex CLI can use the default `codex` command when `node.exe` is available. To select a specific installation, set the first item of `executor.command` to the executable's absolute path.
 
 ### Bring a locally verified commit back to your project
 

@@ -9,7 +9,7 @@ from unittest.mock import patch
 from pathlib import Path
 from urllib import error, request
 
-from delivery_orchestrator.adapters import GitHubPublisher, git
+from delivery_orchestrator.adapters import GitHubPublisher, command, git
 from delivery_orchestrator.contracts import Candidate, DeliveryError, parse_config, parse_plan
 from delivery_orchestrator.store import Store
 
@@ -86,6 +86,21 @@ class DeliveryTest(unittest.TestCase):
             "run", "--config", str(config_path), "--plan", str(plan_path),
             "--requirement", str(requirement), "--title", "Test delivery",
         )
+
+    @unittest.skipUnless(os.name == "nt", "Windows npm launchers")
+    def test_resolves_npm_codex_without_launching_a_shell(self):
+        node = self.path / "node.exe"
+        shim = self.path / "codex.cmd"
+        entry = self.path / "node_modules" / "@openai" / "codex" / "bin" / "codex.js"
+        entry.parent.mkdir(parents=True)
+        for path in (node, shim, entry):
+            path.touch()
+        args = ["codex", "exec", "--sandbox", "workspace-write", "-"]
+        with patch.dict(os.environ, {"PATH": str(self.path), "PATHEXT": ".CMD;.EXE"}):
+            self.assertEqual(command({"command": args})[0], [str(node), str(entry), *args[1:]])
+            native = self.path / "codex.exe"
+            native.touch()
+            self.assertEqual(command({"command": args})[0], [str(native), *args[1:]])
 
     def test_scaffold_and_real_git_with_two_project_policies(self):
         setup = self.path / "setup"
