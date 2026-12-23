@@ -14,6 +14,8 @@ Set `kind` to `command` and specify an argument array. The executable is resolve
 
 Executors receive the task, the allowed paths, and the requirement context as UTF-8 stdin. Verifiers run in the candidate checkout with no stdin. Treat executor and verifier commands as trusted configuration.
 
+In a full workflow, the prompt also includes the approved technical design and its digest. Python executor plugins can read `request.approved_design` and `request.design_digest`. Both fields are `None` in the basic workflow. Each repository's executor receives the full design, so omit credentials and restrict edits to the assigned paths.
+
 ### Connect GitHub Copilot CLI
 
 [Install and authenticate GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) in the terminal where you run the cockpit. Save the wrapper below as `copilot_executor.py` and set `executor` in `delivery.json`. Use absolute paths to the wrapper and executable, including `copilot.exe` on Windows. The wrapper reads a slice task from stdin and starts Copilot in its checkout. This example enables reading and editing files. The cockpit's verifier still runs your project tests.

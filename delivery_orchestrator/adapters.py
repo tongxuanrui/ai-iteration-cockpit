@@ -70,6 +70,11 @@ class CommandExecutor:
             f"Slice task:\n{request.task}\n\n"
             f"Requirement context (includes other slices):\n{request.requirement}\n"
         )
+        if request.approved_design is not None:
+            prompt += (
+                f"\nApproved technical design ({request.design_digest}):\n{request.approved_design}\n"
+                "Apply this design only to the assigned slice and allowed paths.\n"
+            )
         if request.identity:
             prompt += "\nExecution identity:\n" + json.dumps(request.identity, ensure_ascii=False)
         process(self.argv, request.workspace, prompt=prompt, timeout=self.timeout)

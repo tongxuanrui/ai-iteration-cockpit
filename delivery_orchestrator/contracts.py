@@ -142,6 +142,8 @@ class SliceRequest:
     scopes: tuple[str, ...]
     workspace: Path
     identity: dict[str, str] | None = None
+    approved_design: str | None = None
+    design_digest: str | None = None
 
 
 @dataclass(frozen=True)

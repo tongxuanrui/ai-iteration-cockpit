@@ -10,9 +10,9 @@ from unittest.mock import patch
 from delivery_orchestrator.adapters import GitWorkspace, git
 from delivery_orchestrator.contracts import DeliveryError
 from delivery_orchestrator.pipeline import PipelineEngine, engine_for
-from delivery_orchestrator.pipeline_contracts import parse_delivery_plan, parse_pipeline_config
+from delivery_orchestrator.pipeline_contracts import DEFAULT_SOP, parse_delivery_plan, parse_pipeline_config
 from delivery_orchestrator.pipeline_demo import demo_settings
-from delivery_orchestrator.pipeline_tools import run_stage
+from delivery_orchestrator.pipeline_tools import approved_design, run_stage
 from delivery_orchestrator.store import Store
 
 
@@ -151,16 +151,16 @@ class PipelineTest(unittest.TestCase):
         git(source, "branch", "staging")
         return source, git(source, "rev-parse", "HEAD")
 
-    def run_reviewed_change(self, *, verify_first):
+    def run_reviewed_change(self, *, verify_first, revise=False):
         repo, _ = self.prepare_git("app")
-        for name in ("outline", "design"):
-            (self.root / name).write_text("Review a limit change")
+        (self.root / "outline").write_text("Review a limit change")
+        (self.root / "design").write_text("LIMIT=100" if revise else "LIMIT=200")
         (self.root / "plan").write_text(json.dumps({"schema": 2, "slices": [
-            {"id": "limit", "task": "Set limit to 200", "targets": [
+            {"id": "limit", "task": "Use the approved limit", "targets": [
                 {"repository": "app", "scopes": ["limit.txt"]}]},
         ]}))
-        def command(script):
-            return {"kind": "command", "command": ["{python}", "-c", "from pathlib import Path; " + script]}
+        def command(script, *arguments):
+            return {"kind": "command", "command": ["{python}", "-c", "from pathlib import Path; " + script, *arguments]}
 
         review = {"id": "first-review", "kind": "manual"}
         check = {"id": "rewrite", "kind": "check", "adapter": command(
@@ -170,7 +170,12 @@ class PipelineTest(unittest.TestCase):
         settings = parse_pipeline_config({
             "schema": 2, "repositories": {"app": {"repo": str(repo), "test_base": "staging"}},
             "planner": {"kind": "files", "outline": "outline", "design": "design", "plan": "plan"},
-            "executor": command("Path('limit.txt').write_text('200')"),
+            "executor": command(
+                "import sys; sys.stdin.reconfigure(encoding='utf-8'); prompt = sys.stdin.read(); "
+                "Path(sys.argv[1]).write_text(prompt, encoding='utf-8'); "
+                "Path('limit.txt').write_text(prompt.split('LIMIT=')[1].splitlines()[0])",
+                str(self.root / "prompt"),
+            ),
             "slice_verifier": command("assert int(Path('limit.txt').read_text()) > 0"),
             "checks": {k: {"kind": "report-file", "path": k} for k in ("build_check", "deploy_check", "acceptance")},
             "workflow": {"delegate": ["freeze_plan", "prepare_test_request"], "slice_sop": [
@@ -179,11 +184,28 @@ class PipelineTest(unittest.TestCase):
         }, self.root / "delivery.json", self.store.root)
         run = self.engine.create_full(settings, "Set the limit", "Limit change")
         self.assertEqual(self.engine.advance(run)["phase"], "design")
+        if revise:
+            self.engine.import_design(run, "每日限额\nLIMIT=200")
         self.answer(run, "design-review", "approve")
         job = self.engine.advance(run)["jobs"]["limit--app"]
         self.assertEqual((Path(job["workspace"]) / "limit.txt").read_text(), "200")
         self.answer(run, "review", "approve")
         return run, self.engine.advance(run)
+
+    def test_command_receives_only_the_approved_revision(self):
+        run, state = self.run_reviewed_change(verify_first=False, revise=True)
+        prompt = (self.root / "prompt").read_text(encoding="utf-8")
+        self.assertIn("每日限额\nLIMIT=200", prompt)
+        self.assertIn(state["approvals"]["design_review"]["subject"], prompt)
+        self.assertNotIn("LIMIT=100", prompt)
+        self.assertNotIn("200", state["requirement"])
+        self.assertNotIn("200", state["jobs"]["limit--app"]["task"])
+        state["design"]["content"] = "LIMIT=999"
+        with self.assertRaisesRegex(DeliveryError, "changed after approval"):
+            approved_design(state)
+        state["approvals"].pop("design_review")
+        with self.assertRaisesRegex(DeliveryError, "needs approval"):
+            approved_design(state)
 
     def test_write_after_approval_before_verification_requires_a_new_review(self):
         run, state = self.run_reviewed_change(verify_first=False)
@@ -269,6 +291,58 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(passed["phase"], "release_request")
         self.assertEqual(passed["ledger"]["ui"]["resolution"], "Checked manager approval")
         self.assertEqual(self.open_cards(run), [])
+
+    def test_planner_question_cannot_hide_the_design_approval(self):
+        run = self.engine.create_full(demo_settings(False), "Example", "Question", demo=True)
+        self.engine.advance(run)
+        self.answer(run, "variance-policy", "supervisor-review")
+        result = {"content": "Fallback design", "questions": [
+            {"id": "design-review", "title": "Use fallback?", "options": {"yes": "Yes", "no": "No"}},
+        ]}
+        with patch.object(self.engine, "phase_result", return_value=result):
+            self.engine.advance(run)
+        self.answer(run, "design-review", "yes")
+        state = self.engine.advance(run)
+        self.assertNotIn("design_review", state["approvals"])
+        gate, = self.open_cards(run)
+        self.assertEqual(gate["action"], "design_review")
+        self.answer(run, "design-review", "approve")
+        self.assertNotEqual(self.engine.advance(run)["phase"], "design")
+
+    def test_restart_requests_fresh_answers_but_resume_keeps_the_session(self):
+        repo, _ = self.prepare_git("data")
+        driver = self.root / "driver.py"
+        driver.write_text(DRIVER.replace('{"plan": plan}', '{"plan": {"schema": 2, "slices": plan["slices"][:1]}}'),
+                          encoding="utf-8")
+        adapter = {"kind": "command", "command": ["{python}", str(driver), str(self.root)]}
+        settings = parse_pipeline_config({
+            "schema": 2, "repositories": {"data": {"repo": str(repo), "test_base": "staging"}},
+            "planner": adapter, "executor": {"kind": "structured", "driver": adapter},
+            "slice_verifier": {"kind": "command", "command": [
+                "{python}", "-c", "from pathlib import Path; assert Path('catalog.txt').is_file()",
+            ]},
+            "checks": {name: adapter for name in ("build_check", "deploy_check", "acceptance")},
+            "workflow": {"delegate": ["freeze_plan", "prepare_test_request"], "slice_sop": [
+                *DEFAULT_SOP[:-1], {"id": "review", "kind": "manual"}, DEFAULT_SOP[-1],
+            ]},
+        }, self.root / "delivery.json", self.store.root)
+        run = self.engine.create_full(settings, "Catalog", "Review catalog")
+        self.engine.advance(run)
+        self.answer(run, "design-review", "approve")
+        self.engine.advance(run)
+        first, = self.open_cards(run)
+        self.answer(run, "locale", "en")
+        self.engine.advance(run)
+        self.answer(run, "review", "retry")
+        state = self.engine.advance(run)
+        second, = self.open_cards(run)
+        self.assertEqual(second["question"], "locale")
+        self.assertNotEqual(first["execution"], second["execution"])
+        self.assertEqual(state["decisions"][first["id"]]["answer"]["option"], "en")
+        self.answer(run, "locale", "en")
+        self.engine.advance(run)
+        self.answer(run, "review", "approve")
+        self.assertEqual(self.engine.advance(run)["phase"], "test_merge")
 
     def test_two_real_repositories_with_structured_adapters_and_version_gates(self):
         fixtures = {repo: self.prepare_git(repo) for repo in ("app", "data")}

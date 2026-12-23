@@ -8,7 +8,7 @@ from .contracts import DeliveryError, fingerprint
 from .engine import Engine, transition
 from .pipeline_contracts import CHECKS, PHASES, key, parse_delivery_plan, questions
 from .store import WorkerBusy
-from .pipeline_tools import ProjectWorkspace, active_versions, add_question, check_driver, request_for, run_stage
+from .pipeline_tools import ProjectWorkspace, active_versions, add_question, check_driver, design_digest, request_for, run_stage
 
 
 APPROVE = {"approve": "Approve"}
@@ -86,7 +86,7 @@ class PipelineEngine(Engine):
             if run["phase"] != "design" or run["operation"]["status"] == "running":
                 raise DeliveryError("A revision can be imported only while the design is editable")
             attempt = run["operation"]["attempt"]
-            digest = fingerprint([content, run["requirement_digest"], len(run["design_revisions"]) + 1])
+            digest = design_digest(content, run["requirement_digest"], len(run["design_revisions"]) + 1, imported=True)
             artifact = {"content": content, "digest": digest, "revision": attempt, "source": "manual import"}
             run["design"] = artifact
             run["design_revisions"].append(artifact)
@@ -264,7 +264,8 @@ class PipelineEngine(Engine):
         if not isinstance(content, str) or not content.strip():
             raise DeliveryError(f"{phase} adapter returned no content")
         items = questions(result.get("questions", []))
-        digest = fingerprint([content, phase, attempt, state["requirement_digest"]])
+        digest = (design_digest(content, state["requirement_digest"], attempt) if phase == "design"
+                  else fingerprint([content, phase, attempt, state["requirement_digest"]]))
 
         def save(run):
             artifact = {"content": content, "digest": digest, "revision": attempt}

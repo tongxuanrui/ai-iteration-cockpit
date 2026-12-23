@@ -54,6 +54,26 @@ def active_versions(state: dict) -> dict:
     return {key: candidate["commit"] for key, candidate in state["candidates"].items()}
 
 
+def design_digest(content: str, requirement_digest: str, revision: int, *, imported: bool = False) -> str:
+    # Retain the existing identifiers so saved approvals remain valid across upgrades.
+    if imported:
+        return fingerprint([content, requirement_digest, revision])
+    return fingerprint([content, "design", revision, requirement_digest])
+
+
+def approved_design(state: dict) -> dict:
+    design = state.get("design") or {}
+    subject = state["approvals"].get("design_review", {}).get("subject")
+    if not design.get("content") or not subject or subject != design.get("digest"):
+        raise DeliveryError("The technical design needs approval before execution")
+    imported = design.get("source") == "manual import"
+    revision = len(state["design_revisions"]) if imported else design["revision"]
+    expected = design_digest(design["content"], state["requirement_digest"], revision, imported=imported)
+    if expected != subject:
+        raise DeliveryError("The technical design changed after approval")
+    return design
+
+
 def request_for(state: dict, phase: str, *, job=None, step=None, **payload) -> dict:
     identity = {"iteration": state["id"], "delivery": state["delivery_id"], "sop": state["delivery_sop"]}
     if job and step:
@@ -69,7 +89,9 @@ def request_for(state: dict, phase: str, *, job=None, step=None, **payload) -> d
     logical = "/".join([state["id"], job["id"], job["execution_id"], step["id"]]) if job and step else f"{state['id']}/{phase}"
     selected = sorted(
         (item for item in state["decisions"].values()
-         if item["status"] == "answered" and (not job or item.get("unit") == job["id"])),
+         if item["status"] == "answered" and (not job or (
+             item.get("unit") == job["id"] and item.get("execution") == job["execution_id"]
+         ))),
         key=lambda item: item["answer"].get("order", 0),
     )
     relevant_answers = {item["question"]: item["answer"] for item in selected}
@@ -90,7 +112,10 @@ def request_for(state: dict, phase: str, *, job=None, step=None, **payload) -> d
 
 
 def add_question(run: dict, question: dict, owner: str, subject: str, *, action=None, unit=None) -> str:
-    card_id = fingerprint([run["id"], owner, unit, question["id"], subject])[:20]
+    key = [run["id"], owner, unit, question["id"], subject]
+    if action:
+        key.append(action)  # A planner question and a workflow gate can share a name.
+    card_id = fingerprint(key)[:20]
     if card_id not in run["decisions"]:
         run["decisions"][card_id] = {
             "id": card_id, "question": question["id"], "title": question["title"],
@@ -229,6 +254,7 @@ class ProjectWorkspace:
             elif kind == "execute":
                 session = None
                 if not simulated:
+                    design = approved_design(latest)
                     executor = state["settings"]["repositories"][repo]["executor"]
                     if executor["kind"] == "structured":
                         outcome = run_stage(executor["driver"], request_for(
@@ -244,8 +270,11 @@ class ProjectWorkspace:
                         if outcome.get("status") != "passed":
                             raise DeliveryError("Executor could not complete this SOP step")
                     else:
-                        req = SliceRequest(state["id"], job["id"], job["task"], state["requirement"],
-                                           tuple(job["scopes"]), path, identity)
+                        req = SliceRequest(
+                            state["id"], job["id"], job["task"], state["requirement"],
+                            tuple(job["scopes"]), path, identity,
+                            approved_design=design["content"], design_digest=design["digest"],
+                        )
                         load_adapter("executor", executor).execute(req)
                 self.checkpoint(state, job, step, session=session)
             elif kind == "verify":

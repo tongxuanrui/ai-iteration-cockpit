@@ -14,6 +14,8 @@
 
 执行器从标准输入收到 UTF-8 的任务、允许修改的路径和需求上下文。验收器从候选提交的工作区执行，标准输入关闭。配置只接入你信任的命令。
 
+完整流程还会把当前已批准的技术方案正文和摘要值传给命令执行器。Python 执行器插件可读取 `request.approved_design` 和 `request.design_digest`。基础流程中这两个字段均为 `None`。各代码库的执行器都会收到完整方案，请勿在方案里填写密钥，修改范围仍限于当前任务允许的路径。
+
 ### 接入 GitHub Copilot CLI
 
 先按 [GitHub Copilot CLI 安装和认证说明](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli)在运行驾驶舱的终端完成配置。将以下包装脚本存成 `copilot_executor.py`，再把后面的 `executor` 配置填进 `delivery.json`。脚本和 Copilot 可执行文件使用绝对路径，Windows 下指向实际的 `copilot.exe`。脚本从标准输入接收切片任务，并在切片工作区启动 Copilot。示例开放阅读和文件编辑，项目测试仍由驾驶舱的验收器运行。

@@ -79,6 +79,10 @@ A structured command receives a JSON request on stdin and returns one JSON objec
 
 The slice SOP runs `prepare → execute → verify → commit`. Insert typed `manual` or structured `check` steps between them. Run file-writing checks before approval and verification where possible. Reviews bind the attempt, baseline and Git tree. Edits between review and verification require another approval of the verified tree. Any change after verification blocks the slice and requires a retry. An unfinished slice verified before this upgrade may also need a retry.
 
+Before execution, the runtime checks the current design against its approval. A command executor receives the approved design with the task, scope and requirement on standard input. After a revision, only the final approved design is sent to that command. Include tests for the rules the implementation must satisfy.
+
+Resuming a slice preserves that attempt's answers. Restarting the slice creates a new workspace and clears the executor session. Previous answers remain in the decision log. The executor must ask again on the new attempt.
+
 For interactive executors use `{"kind":"structured","driver":{"kind":"command","command":[...]}}`. The driver can return `status: "waiting"`, a `session` reference and questions. The runtime resumes the same attempt with the saved session and operator's answers. Completed steps, decisions, executions and commits have correlated identities.
 
 The workflow may delegate plan freeze and preparation of test or release requests. The audit record links each permitted delegated action to its root approval. Release checks the complete tested version vector and any unresolved cases. Test and release merges are performed by people. Production sign-off requires an evidence note.
