@@ -151,7 +151,8 @@ class PipelineTest(unittest.TestCase):
         git(source, "branch", "staging")
         return source, git(source, "rev-parse", "HEAD")
 
-    def run_reviewed_change(self, *, verify_first, revise=False):
+    def run_reviewed_change(self, *, verify_first, revise=False,
+                            verify_script="assert int(Path('limit.txt').read_text()) > 0"):
         repo, _ = self.prepare_git("app")
         (self.root / "outline").write_text("Review a limit change")
         (self.root / "design").write_text("LIMIT=100" if revise else "LIMIT=200")
@@ -176,7 +177,7 @@ class PipelineTest(unittest.TestCase):
                 "Path('limit.txt').write_text(prompt.split('LIMIT=')[1].splitlines()[0])",
                 str(self.root / "prompt"),
             ),
-            "slice_verifier": command("assert int(Path('limit.txt').read_text()) > 0"),
+            "slice_verifier": command(verify_script),
             "checks": {k: {"kind": "report-file", "path": k} for k in ("build_check", "deploy_check", "acceptance")},
             "workflow": {"delegate": ["freeze_plan", "prepare_test_request"], "slice_sop": [
                 {"id": "prepare", "kind": "prepare"}, {"id": "implement", "kind": "execute"},
@@ -227,6 +228,17 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(final["phase"], "test_merge")
         self.assertEqual(final["jobs"]["limit--app"]["steps"]["first-review"]["subject"], card["subject"])
         self.assertEqual(git(Path(final["candidates"]["app"]["workspace"]), "show", "HEAD:limit.txt"), "300")
+
+    def test_write_during_verification_blocks_commit_even_if_verifier_succeeds(self):
+        _, state = self.run_reviewed_change(
+            verify_first=False, verify_script="Path('limit.txt').write_text('400')"
+        )
+        job = state["jobs"]["limit--app"]
+        self.assertEqual(job["status"], "failed")
+        self.assertIn("Slice verifier changed the proposed diff", job["error"])
+        self.assertNotIn("verify", job["steps"])
+        self.assertIsNone(job["commit"])
+        self.assertFalse(state["candidates"])
 
     def test_write_after_verification_blocks_even_an_approved_slice(self):
         _, state = self.run_reviewed_change(verify_first=True)
