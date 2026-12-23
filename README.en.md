@@ -1,25 +1,43 @@
 # AI Iteration Cockpit · AI 自动化迭代驾驶舱
 
-**An open-source scaffold for AI-assisted development and delivery.**
+**Turn an approved requirement into tested code ready for review. Trace the acceptance results back to the exact commits under review.**
 
-Connect a planner, an AI coding agent, and verification tools to turn an iteration requirement into a release candidate ready for acceptance. With GitHub handoff configured, the cockpit can open a pull request for people to review and merge.
+AI Iteration Cockpit is an open-source scaffold for AI-assisted software delivery. Connect your Git project, planner, coding agent, and test commands. The cockpit schedules tasks in dependency order. You review the design, changes, and acceptance results in a local dashboard. Keep the result local by default, or configure GitHub to open a pull request for human review and merge.
 
-[Run the offline demo](#run-the-demo) · [Walk through an iteration](docs/iteration-walkthrough.md) · [Connect your own project](#connect-your-own-repository) · [简体中文](README.md)
+[Run offline](#run-the-demo) · [Follow the video](#a-return-parcel-arrives-before-the-request) · [Connect your project](#connect-your-own-repository) · [Verification](#compatibility-and-preview-status) · [简体中文](README.md)
 
-[![Compatibility](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
+[![Compatibility tests](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+## A return parcel arrives before the request
+
+A customer sends an item back before filing a return request. The old system refuses the parcel. The new requirement is to accept it now and link the request later. **Scanning twice must produce one receipt, and linking the request must preserve the original arrival time.**
+
+**Video · 3 min 11 s · Mandarin** · Follow GitHub Copilot CLI through a local development and acceptance run.
+
+https://github.com/user-attachments/assets/91e2b1a3-7e58-492d-bb77-4613cd91e817
+
+1. **Review the design.** Start with the [approved requirement](examples/return-intake/requirement.md). Check that the proposed design preserves the original receipt.
+2. **Follow the changes.** The exercise specifies two files and their dependency. Copilot updates receipt handling first, then request matching. The cockpit integrates the verified changes into a candidate version.
+3. **Check the result.** The exercise runs nine automated checks on a local copy. Repeat the scenario with the fictional parcel. Confirm there is still one receipt and that it still shows **09:15** after linking.
+
+To reproduce this exercise, install Python 3.11+ and Git, sign in to GitHub Copilot CLI, and follow the [return intake guide in Chinese](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮). To try the dashboard without an agent account, run the offline demo below.
 
 ## Where to use it
 
-Use it for software projects managed in Git. For example, add input validation to an order API, fix duplicate submissions, or coordinate an API change with the frontend that uses it.
+Use the cockpit with Git projects that have a test command. For example, resume an expense claim after a missing document arrives, or add an order status to both an API and a web app. An iteration can span one or more repositories.
 
-- **You provide the requirement.** Describe the change and its acceptance criteria. Configure the relevant Git checkouts and development tools.
-- **The cockpit advances the work.** It steps through clarification, takes a design and task plan from the planner, and schedules work for the coding agent by dependency. It records build, deployment, and acceptance evidence against the candidate commits.
-- **You make the delivery decisions.** Use the dashboard to review the design and record manual acceptance checks, then decide whether to merge the pull request on GitHub.
+### What if a tool changes the code after review?
+
+A [full workflow regression test](tests/test_pipeline.py) approves a limit of 200, then has a tool change it to 300.
+
+- A change detected during verification requires a new review. The previous approval covers only the earlier code.
+- A change after successful verification blocks that commit.
+- Changing the acceptance criteria or candidate commits invalidates the previous manual confirmation, even if the test case ID stays the same.
 
 ## Run the demo
 
-Use **Python 3.11 or later**. The warehouse management system (WMS) cycle-count demo runs offline with the Python standard library, simulated agents, and fictional data.
+The [offline walkthrough](docs/iteration-walkthrough.md) uses a separate example. A warehouse count differs from the quantity on file, and you decide how the software should handle the discrepancy. It uses fictional data and simulated execution. All you need is **Python 3.11 or later**.
 
 For a first run, clone the repository and open its directory.
 
@@ -46,7 +64,7 @@ Keep the terminal running and open the `http://127.0.0.1:PORT/` URL it prints. A
 
 ![WMS demo showing the delivery workflow, pending decisions, and repository candidate evidence](docs/images/wms-dashboard.en.png)
 
-1. Open **Decisions** and choose how to handle a cycle-count discrepancy. Review the design and slice plan.
+1. Open **Decisions** and choose how to handle a cycle-count discrepancy. Approve the design and inspect the plan. Each task, called a slice, has a scope and dependencies. The demo delegates plan approval.
 2. Watch independent slices run for the service and console. Follow the decision cards through review and the simulated test merge.
 3. With `--fail-first`, one acceptance case fails on its first run. Choose retry on its decision card, record sample evidence for the manual case, and complete the simulated release and production sign-off.
 
@@ -75,6 +93,8 @@ Each card shows its Git repository and allowed paths. Completed steps and the co
 </details>
 
 ## How the full workflow works
+
+The cockpit tracks the approved design, each task’s changes, and the commits under test. A failed check pauses the workflow. You can inspect the reason and retry the affected work.
 
 ~~~mermaid
 flowchart TB
@@ -151,15 +171,16 @@ The dashboard is intended for one local operator. Configure trusted commands and
 
 ## Compatibility and preview status
 
-| Check | v0.1 preview result |
+The [c061772 test run](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/runs/51274628548) covers the revision verified locally with **26 passing tests** on Windows and Python 3.14. The suite uses local Git and simulated GitHub responses. It checks changed approvals, stale acceptance evidence, PR retries and recovery after a restart.
+
+| Integration | Earlier v0.1 preview results |
 | --- | --- |
-| Cross-platform CI | All six combinations of Windows, macOS, and Ubuntu with Python 3.11 and 3.14 passed. The suite covers local Git, the browser HTTP interface, retries, and restart recovery. [Compatibility run](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/runs/46566361295) |
 | Single-repository GitHub integration | GitHub Copilot CLI edited code in a local checkout of a private test repository. The unit test passed, and the orchestrator created a remote PR after candidate approval. |
 | Two-repository GitHub integration | GitHub Copilot CLI completed both repositories' tasks in dependency order. After the test PRs were merged, a local API check passed against the actual merge commits. The orchestrator then opened two release PRs for human review and merge. |
 
-The GitHub integration runs used fictional test cases. Real production deployment and sign-off still need verification.
+These separate GitHub integration runs used fictional test cases. Real production deployment and sign-off still need verification.
 
-With Git installed, run the same compatibility suite from the repository root.
+Install Git and run the offline suite from the project root.
 
 ~~~sh
 python -m unittest discover -s tests -v
