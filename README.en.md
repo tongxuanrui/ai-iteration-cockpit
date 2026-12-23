@@ -171,7 +171,9 @@ The dashboard is intended for one local operator. Configure trusted commands and
 
 ## Compatibility and preview status
 
-The [c061772 test run](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/runs/51274628548) covers the revision verified locally with **26 passing tests** on Windows and Python 3.14. The suite uses local Git and simulated GitHub responses. It checks changed approvals, stale acceptance evidence, PR retries and recovery after a restart.
+**Local verification** · [Revision `c061772`](https://github.com/tongxuanrui/ai-iteration-cockpit/commit/c061772d5f6e4269359d1d5cfa4769b5f86f7dc5) passed **26 tests** on Windows with Python 3.14. The suite uses local Git and simulated GitHub responses. It covers edits after approval, stale acceptance evidence, PR retries, and recovery after a restart.
+
+**Cross-platform checks** · [View GitHub Actions runs on main](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml?query=branch%3Amain). Each push schedules Python 3.11 and 3.14 tests on Windows, macOS, and Ubuntu.
 
 | Integration | Earlier v0.1 preview results |
 | --- | --- |

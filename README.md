@@ -171,7 +171,9 @@ git switch -c cockpit-review FETCH_HEAD
 
 ## 兼容性与首版状态
 
-[修复版 c061772](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/runs/51274628548) 在 Windows、Python 3.14 下本地通过 **26 项测试**。测试使用本地 Git 和模拟的 GitHub 响应，覆盖审批后内容变更、验收条件变化、PR 创建超时重试和中断恢复。
+**本地验证**　[版本 `c061772`](https://github.com/tongxuanrui/ai-iteration-cockpit/commit/c061772d5f6e4269359d1d5cfa4769b5f86f7dc5) 在 Windows、Python 3.14 下通过 **26 项测试**。测试使用本地 Git 和模拟的 GitHub 响应，覆盖审批后内容变更、验收条件变化、PR 创建超时重试和中断恢复。
+
+**跨平台验证**　[查看主分支的 GitHub Actions 记录](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml?query=branch%3Amain)。每次推送都会在 Windows、macOS 和 Ubuntu 上分别安排 Python 3.11、3.14 两组测试。
 
 | GitHub 联调 | v0.1 预览版历史记录 |
 | --- | --- |
