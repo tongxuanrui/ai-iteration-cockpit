@@ -13,13 +13,11 @@
 
 包裹先到了，顾客还没填退货申请，旧系统无法登记收件。新需求允许先收件、后关联申请。**同一个包裹扫两次只能记一笔，补申请后也要保留首次收件时间。**
 
-**[新版跟做教程 · 3 分 29 秒 · 1080p](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4)**　[复制命令和查看步骤](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) · [中文字幕](docs/media/return-intake.zh-CN.srt)
+**视频教程 · 3 分 29 秒 · 1080p**　[跟着视频做](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) · [下载视频](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4) · [中文字幕](docs/media/return-intake.zh-CN.srt)
 
-打开新版视频，00:19 创建练习项目，01:40 把改动交给测试，02:04 自己复跑退货，02:59 开始接入自己的项目。
+https://github.com/user-attachments/assets/c5cca9a1-d8ec-4c87-9c13-d90e0179c8ef
 
-**早期流程预览 · 3 分 11 秒**　下方录屏只展示流程。练习使用本地需求文件，两个任务的范围和顺序由示例指定。要跟做请使用上方新版教程。
-
-https://github.com/user-attachments/assets/91e2b1a3-7e58-492d-bb77-4613cd91e817
+00:19 创建练习项目 · 01:40 交给测试 · 02:04 复跑退货流程 · 02:59 接入自己的项目
 
 1. **交给驾驶舱。** 启动时指定[已确认的需求文档](examples/return-intake/requirement.md)。在网页里核对技术方案，确认它会保留原始收件记录。
 2. **看 AI 怎么改。** 练习预先限定了两个文件和改动顺序。Copilot 先改收件逻辑，再改申请关联逻辑。驾驶舱把通过检查的改动合成一个待验收的版本。

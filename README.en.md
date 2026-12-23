@@ -13,13 +13,11 @@ AI Iteration Cockpit is an open-source scaffold for AI-assisted software deliver
 
 A customer sends an item back before filing a return request. The old system refuses the parcel. The new requirement is to accept it now and link the request later. **Scanning twice must produce one receipt, and linking the request must preserve the original arrival time.**
 
-**[Updated walkthrough · 3 min 29 s · Mandarin, 1080p](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4)** · [Commands and English instructions](docs/iteration-walkthrough.md#return-intake-with-github-copilot-cli) · [Chinese subtitles](docs/media/return-intake.zh-CN.srt)
+**Video · 3 min 29 s · Mandarin, 1080p** · [English instructions](docs/iteration-walkthrough.md#return-intake-with-github-copilot-cli) · [Download video](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4) · [Chinese subtitles](docs/media/return-intake.zh-CN.srt)
 
-Start the exercise at 00:19, hand off to testing at 01:40, check the parcel at 02:04, and connect your own project at 02:59.
+https://github.com/user-attachments/assets/c5cca9a1-d8ec-4c87-9c13-d90e0179c8ef
 
-**Earlier overview · 3 min 11 s** · The recording below shows the flow. The exercise reads a local requirement file and specifies the two tasks and their order. Use the updated walkthrough above to follow along.
-
-https://github.com/user-attachments/assets/91e2b1a3-7e58-492d-bb77-4613cd91e817
+00:19 Prepare the project · 01:40 Hand off to testing · 02:04 Check the parcel · 02:59 Connect your project
 
 1. **Review the design.** Start with the [approved requirement](examples/return-intake/requirement.md). Check that the proposed design preserves the original receipt.
 2. **Follow the changes.** The exercise specifies two files and their dependency. Copilot updates receipt handling first, then request matching. The cockpit integrates the verified changes into a candidate version.
