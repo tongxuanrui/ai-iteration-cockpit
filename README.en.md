@@ -2,7 +2,7 @@
 
 **Turn an approved requirement into tested code ready for review. Trace the acceptance results back to the exact commits under review.**
 
-AI Iteration Cockpit is an open-source scaffold for AI-assisted software delivery. Connect your Git project, planner, coding agent, and test commands. The cockpit schedules tasks in dependency order. You review the design, changes, and acceptance results in a local dashboard. Keep the result local by default, or configure GitHub to open a pull request for human review and merge.
+AI Iteration Cockpit is an open-source scaffold for AI-assisted software delivery. Connect your Git project, planner, coding agent, and test commands. The cockpit schedules tasks in dependency order. Review the design, task scope, and acceptance results in a local dashboard. Fetch the candidate commit to inspect the diff. Keep the result local by default, or configure GitHub to open a pull request for human review and merge.
 
 [Run offline](#run-the-demo) · [Follow the video](#a-return-parcel-arrives-before-the-request) · [Connect your project](#connect-your-own-repository) · [Verification](#compatibility-and-preview-status) · [简体中文](README.md)
 
@@ -13,7 +13,11 @@ AI Iteration Cockpit is an open-source scaffold for AI-assisted software deliver
 
 A customer sends an item back before filing a return request. The old system refuses the parcel. The new requirement is to accept it now and link the request later. **Scanning twice must produce one receipt, and linking the request must preserve the original arrival time.**
 
-**Video · 3 min 11 s · Mandarin** · Follow GitHub Copilot CLI through a local development and acceptance run.
+**[Updated walkthrough · 3 min 29 s · Mandarin, 1080p](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4)** · [Commands and English instructions](docs/iteration-walkthrough.md#return-intake-with-github-copilot-cli) · [Chinese subtitles](docs/media/return-intake.zh-CN.srt)
+
+Start the exercise at 00:19, hand off to testing at 01:40, check the parcel at 02:04, and connect your own project at 02:59.
+
+**Earlier overview · 3 min 11 s** · The recording below shows the flow. The exercise reads a local requirement file and specifies the two tasks and their order. Use the updated walkthrough above to follow along.
 
 https://github.com/user-attachments/assets/91e2b1a3-7e58-492d-bb77-4613cd91e817
 
@@ -21,7 +25,7 @@ https://github.com/user-attachments/assets/91e2b1a3-7e58-492d-bb77-4613cd91e817
 2. **Follow the changes.** The exercise specifies two files and their dependency. Copilot updates receipt handling first, then request matching. The cockpit integrates the verified changes into a candidate version.
 3. **Check the result.** The exercise runs nine automated checks on a local copy. Repeat the scenario with the fictional parcel. Confirm there is still one receipt and that it still shows **09:15** after linking.
 
-To reproduce this exercise, install Python 3.11+ and Git, sign in to GitHub Copilot CLI, and follow the [return intake guide in Chinese](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮). To try the dashboard without an agent account, run the offline demo below.
+To reproduce this exercise, install Python 3.11+ and Git, sign in to GitHub Copilot CLI, and follow the [return intake guide](docs/iteration-walkthrough.md#return-intake-with-github-copilot-cli). All handoffs in the exercise stay local. To try the dashboard without an agent account, run the offline demo below.
 
 ## Where to use it
 
@@ -31,13 +35,13 @@ Use the cockpit with Git projects that have a test command. For example, resume 
 
 A [full workflow regression test](tests/test_pipeline.py) approves a limit of 200, then has a tool change it to 300.
 
-- A change detected during verification requires a new review. The previous approval covers only the earlier code.
-- A change after successful verification blocks that commit.
-- Changing the acceptance criteria or candidate commits invalidates the previous manual confirmation, even if the test case ID stays the same.
+- **After approval but before verification**, a change requires another review before commit, even if the new code passes its tests. Approval for 200 does not cover 300.
+- **During or after verification**, a change to the proposed code stops the task and blocks the commit. Identify what changed the files and retry the task.
+- **Changing the acceptance criteria or candidate commits** invalidates the previous manual confirmation, even if the test case ID stays the same.
 
 ## Run the demo
 
-The [offline walkthrough](docs/iteration-walkthrough.md) uses a separate example. A warehouse count differs from the quantity on file, and you decide how the software should handle the discrepancy. It uses fictional data and simulated execution. All you need is **Python 3.11 or later**.
+The [offline walkthrough](docs/iteration-walkthrough.md#start-the-offline-demo) uses a separate example. A warehouse count differs from the quantity on file, and you decide how the software should handle the discrepancy. It uses fictional data and simulated execution. All you need is **Python 3.11 or later**.
 
 For a first run, clone the repository and open its directory.
 
@@ -171,7 +175,7 @@ The dashboard is intended for one local operator. Configure trusted commands and
 
 ## Compatibility and preview status
 
-**Local verification** · [Revision `c061772`](https://github.com/tongxuanrui/ai-iteration-cockpit/commit/c061772d5f6e4269359d1d5cfa4769b5f86f7dc5) passed **26 tests** on Windows with Python 3.14. The suite uses local Git and simulated GitHub responses. It covers edits after approval, stale acceptance evidence, PR retries, and recovery after a restart.
+**Local verification** · [Revision `e4d7554`](https://github.com/tongxuanrui/ai-iteration-cockpit/commit/e4d755434c65398807c7a420cfa47a9a18171ee1) passed **27 tests** on Windows with Python 3.14. The suite uses local Git and simulated GitHub responses. It covers edits after approval, stale acceptance evidence, PR retries, and recovery after a restart.
 
 **Cross-platform checks** · [View GitHub Actions runs on main](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml?query=branch%3Amain). Each push schedules Python 3.11 and 3.14 tests on Windows, macOS, and Ubuntu.
 
@@ -199,7 +203,7 @@ python -m unittest discover -s tests -v
 
 ## Feedback and contributions
 
-Use [GitHub Issues](https://github.com/tongxuanrui/ai-iteration-cockpit/issues) for bug reports and integration requests. Include the operating system, Python version, reproduction command, and error output when reporting a bug. Run the compatibility suite above when contributing code changes.
+Use [GitHub Issues](https://github.com/tongxuanrui/ai-iteration-cockpit/issues) for ordinary bug reports and integration requests. Include reproduction steps and redacted error output. See the [contribution guide](CONTRIBUTING.md) before submitting changes and [security reporting instructions](SECURITY.md) for sensitive issues.
 
 ## License
 

@@ -2,139 +2,162 @@
 
 [English](iteration-walkthrough.md) · [项目首页](../README.md)
 
-AI Iteration Cockpit 从一份迭代需求出发，编排方案、任务、编码、验证和交付。先跟着视频接入一个练习项目，再把配置换成自己的项目。页面下方也提供内置离线演示。
+从已经确认的退货需求开始，跟着驾驶舱看一次改动如何通过开发、测试和人工验收。想先看操作界面，可以直接跳到[离线演示](#启动离线演示)。接入自己的项目时，请按[项目接入步骤](#换成自己的项目)创建独立配置。
 
 ## 视频教程
 
-**退货包裹先到，申请后补**
+**[退货包裹先到，申请后补 · 3 分 29 秒 · 1080p](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4)** · [中文字幕](media/return-intake.zh-CN.srt) · [跟着视频做一轮](#跟着视频做一轮)
 
-把一份已经确认的需求交给驾驶舱，跟着录屏看它怎么整理需求大纲、提出技术方案、安排开发，再把测试和人工验收关联到同一个候选提交。项目接入方式放在视频末尾。全长 3 分 11 秒，1080p。
+下载了项目源码也可以直接打开 `docs/media/return-intake.zh-CN.mp4`。视频用原练习的录屏讲解，省略了等待模型运行的时间。你实际运行时的提交号、端口和方案文字会不同。
 
-https://github.com/user-attachments/assets/91e2b1a3-7e58-492d-bb77-4613cd91e817
-
-[在 GitHub 打开视频](https://github.com/tongxuanrui/ai-iteration-cockpit/pull/1) · [跟着视频做一轮](#跟着视频做一轮) · [换成自己的项目](#换成自己的项目)
-
-| 时间 | 内容 |
-| --- | --- |
-| 00:00 | 从已确认的需求开始 |
-| 00:17 | 把需求交给驾驶舱 |
-| 00:27 | 查看规划器提取的需求大纲 |
-| 00:41 | 审核技术方案 |
-| 00:56 | 把需求拆成小任务 |
-| 01:14 | 找到这轮待验收的代码 |
-| 01:28 | 交给测试 |
-| 01:36 | 测试目录怎么来的 |
-| 01:53 | 在本地测试目录复跑退货 |
-| 02:11 | 补人工验收证据 |
-| 02:24 | 确认交付并复验 |
-| 02:37 | 换成自己的项目 |
-| 02:54 | 接 GitHub 和 CI |
+| 新版时间 | 你要做什么 | 怎么判断做对了 |
+| --- | --- | --- |
+| 00:00 | 看已确认的需求 | 没填申请能收件，补申请后保留首次收件时间 |
+| 00:19 | [创建练习项目](#1-准备代码目录和配置目录)并运行旧版 | 旧版拒收，收件记录为 0 条 |
+| 00:26 | [传入配置和需求](#2-提交已确认的需求) | 终端打印迭代编号和本地地址 |
+| 00:39 | [检查大纲和技术方案](#3-审核技术方案和任务计划) | 方案保留原收件记录，另存关联关系 |
+| 01:10 | 核对练习预设的任务顺序 | 先改收件，再改关联，两项检查通过后得到候选版本 |
+| 01:40 | [交给本地测试](#4-看验收证据确认交付) | 确认测试交接后，练习自动创建测试副本 |
+| 02:04 | 在新终端运行退货场景 | 重复扫描只有一条记录，首次时间为 09:15，关联申请为 R-101 |
+| 02:28 | 提交人工证据，复核版本并签收 | 9 项自动测试和 1 项人工核对通过，提交号一致 |
+| 02:59 | [换成自己的项目](#换成自己的项目) | 用自己的代码目录、任务计划、测试命令和验收报告替换练习配置 |
 
 ## 跟着视频做一轮
 
 案例是「退货包裹先到了，顾客还没填申请」。我们让系统先登记包裹，顾客补填后再把两条记录对上。收件时间保持原样，重扫包裹和重复提交关联都只记录一次。
 
-练习使用虚构的退货数据。GitHub Copilot CLI 负责规划文字和实际代码改动，示例配置约定两个文件的改动范围和依赖。驾驶舱负责安排执行顺序、收集测试结果和等待人工确认。视频走的是本地交付。
+这次练习使用虚构数据，**会调用已登录的 GitHub Copilot CLI** 生成方案、任务说明并修改代码。示例预先指定两个文件和先后顺序。驾驶舱负责调度、检查和收集证据。只想看界面，可以先跑[离线盘点演示](#启动离线演示)。
+
+练习只在本机交付。页面中的「测试合入」「发布合入」和「生产签收」用于练习交接。操作会留下本地记录，不会创建 GitHub PR、改动练习项目的 `main` 分支或部署到生产环境。
 
 ### 1. 准备代码目录和配置目录
 
-先装好 Python 3.11 或更新版本、Git 和已登录的 GitHub Copilot CLI。在驾驶舱项目根目录执行下面两条命令。macOS 或 Linux 如果使用 `python3`，把命令开头的 `python` 换成 `python3`。
+准备 Python 3.11+、Git 和已登录的 GitHub Copilot CLI。在驾驶舱项目根目录（包含 `delivery_orchestrator/`）打开终端。下文每次另开终端也从这里开始。若系统使用 `python3`，将命令开头的 `python` 换成 `python3`。
+
+脚本会在驾驶舱旁边创建 `../return-practice/`。这个目录须为空或尚不存在。重做练习时，请换一个新目录，并同步替换后续命令里的路径。
 
 ~~~sh
-python examples/return-intake/prepare.py ../return-practice
-python ../return-practice/return-desk/scenario.py --baseline
+python -B examples/return-intake/prepare.py ../return-practice
+python -B ../return-practice/return-desk/scenario.py --baseline
 ~~~
 
-脚本创建一个独立的 Git 项目 `return-desk/` 和一套 `setup/` 配置，不需要准备测试账号或业务数据。旧版应显示「旧流程拒收。当前收件记录：0 条。」如果系统找不到 Copilot CLI，给第一条命令加 `--copilot "<执行文件绝对路径>"`。 [示例代码和准备脚本](../examples/return-intake)
+第一条命令创建独立的 Git 项目 `return-desk/` 和配置目录 `setup/`。如果提示找不到 Copilot CLI，给第一条命令加 `--copilot "<可执行文件的绝对路径>"`。第二条命令运行旧代码，应看到「旧流程拒收。当前收件记录：0 条。」 [示例代码和准备脚本](../examples/return-intake)
 
 ### 2. 提交已确认的需求
 
-打开 `return-practice/setup/requirement.md`，查看这份已定稿的练习需求。原收件记录怎么处理，已经写在业务规则里。开源版启动时用 `--requirement` 指定这份本地文件。配置文件 `setup/delivery.json` 指向代码目录、分支和研发工具。配置和需求都已准备好，可以直接运行。 [示例需求文档](../examples/return-intake/requirement.md)
+打开 `../return-practice/setup/requirement.md`，查看[已确认的业务规则](../examples/return-intake/requirement.md)。启动命令用 `--requirement` 指定这份文件，用 `--config` 指定代码目录、分支和工具配置。
 
 ~~~sh
-python -m delivery_orchestrator --state-dir ../return-practice/state run --config ../return-practice/setup/delivery.json --requirement ../return-practice/setup/requirement.md --title "让退货包裹先收件，再补关联申请" --ui
+python -B -m delivery_orchestrator --state-dir ../return-practice/state run --config ../return-practice/setup/delivery.json --requirement ../return-practice/setup/requirement.md --title "让退货包裹先收件，再补关联申请" --ui
 ~~~
 
-启动后，打开终端显示的本地地址，进入驾驶舱查看本轮进度。使用时保持终端运行。
+打开终端打印的本地地址，记下迭代编号，保持终端运行。若界面是英文，可在右上角切换语言。**每张卡片选好选项后都要点「确认答复」**，再等待下一步。
 
-**中断后继续。** 用终端打印的迭代编号和相同的状态目录执行 `python -m delivery_orchestrator --state-dir ../return-practice/state serve 迭代编号` 继续。
+**中断后继续。** 将 `迭代编号` 替换成刚才记下的编号，运行 `python -B -m delivery_orchestrator --state-dir ../return-practice/state serve 迭代编号`。若执行中的任务被中断，检查失败信息后点「重试此步骤」。
 
 ### 3. 审核技术方案和任务计划
 
-1. 到**需求与技术方案**查看规划器整理的需求大纲，核对业务规则和验收条件。练习的第一张待拍板是技术方案评审。
-2. 核对实现方案能否保留原收件记录，并处理常规收件、重复操作和错误匹配。到**待拍板**批准方案。这里集中显示需要你决定的事。再打开**切片编排**，查看这轮拆成了哪些小任务。
-3. 确认「先登记收件、再关联申请」的顺序。第一个任务只修改 `receipts.py`，第二个只修改 `matching.py`。两个任务按顺序完成后，改动会合成一份待验收的代码，页面叫**候选版本**。它的提交号就是这份代码的版本编号。
+1. 到**需求与技术方案**核对大纲和方案。看它如何保留首次收件时间、处理重复操作、拒绝错误关联。符合需求后，在**待拍板**的技术方案卡片选「批准」并确认。
+2. 打开**切片编排**。这里把一项有明确改动范围的开发任务叫作「切片」。第一项只改 `receipts.py`，第二项等第一项通过后再改 `matching.py`。核对顺序和范围后，回到**待拍板**，在「确认冻结此切片计划」卡片选「批准」并确认。
+3. 等两个任务执行并通过各自的检查。集成完成后，**候选版本证据**里的 `app` 提交号标识这轮待验收的代码。集成前这里显示的是起始版本。
 
 ### 4. 看验收证据，确认交付
 
-1. 批准创建测试请求，确认这一版可以开始测试。练习先检查代码能否编译，再在 `return-practice` 下自动创建 `test-environment`，把待验收代码复制进去。视频说的**测试目录**就是这个本地文件夹，9 项自动测试在这里运行。
-2. 出现人工验收卡后，在驾驶舱目录另开终端，运行下面这条命令。它会调用测试目录里的示例脚本，用虚构包裹和申请跑一遍。核对重复操作只记一次、错误匹配被拒绝、原收件时间仍是 09:15，再把你看到的结果填入「确认人工验收证据」。
+1. **交给测试。** 依次处理「批准创建测试请求」和「确认测试请求已合入」两张卡片，分别选「批准」并确认。练习会检查两个模块能否编译，再把候选代码和测试脚本复制到本机的 `../return-practice/test-environment/`，在这里运行 9 项自动测试。
+2. **自己走一遍退货。** 等到「处理验收用例 · audit-receipt-manually」出现，另开终端运行下方命令。
 
    ~~~sh
-   python ../return-practice/test-environment/scenario.py
+   python -B ../return-practice/test-environment/scenario.py
    ~~~
 
-3. 核对证据对应本轮的提交号，再批准创建发布请求。完成本地发布交接和签收后，按指南取回候选提交并复跑测试。 [取回候选提交](../README.md#取回本地验收通过的提交)
+3. **记录核对结果。** 重扫后应只有一条收件记录，误选其他申请会被拒绝。最后一行应显示首次收件时间仍为 **09:15**，关联的是 **R-101**。核对无误后，选「确认人工验收证据」，把实际结果填入「补充说明或证据」并确认。到**验收与延后项**看 9 项自动测试和 1 项人工核对是否全部通过。
+4. **完成本地交接。** 核对 `../return-practice/test-environment/candidate.txt` 与网页上的 `app` 提交号一致。依次批准「批准创建发布请求」和「确认发布请求已合入」。在「确认生产签收并填写证据」卡片选「批准」，写明本次仅核对了本地练习、实际核对的版本和结果，再确认答复。
+
+看到「交付完成」后可按 `Ctrl+C` 关闭服务。想检查代码差异，运行 `python -B -m delivery_orchestrator --state-dir ../return-practice/state status 迭代编号`，找到 `candidates.app.workspace` 和 `candidates.app.commit`。按[取回候选提交](../README.md#取回本地验收通过的提交)在 `../return-practice/return-desk/` 建立评审分支。切换到该分支并核对提交号后，在练习项目目录运行 `git diff main...HEAD` 和 `python -B -m unittest -v`。
 
 ## 换成自己的项目
 
 先选一项有明确验收条件的小改动。比如「报销单补材料后恢复审核」，可以像退货例子一样写清旧状态、恢复条件、重复提交和旧功能回归。行业和系统不同，业务规则由你的团队决定。
 
-在驾驶舱根目录生成配置模板。配置中的分支名按目标项目填写。
+在驾驶舱根目录生成一套新配置。退货练习的规划脚本、执行器和测试只适用于示例，请为自己的项目单独配置。
 
 ~~~sh
-python -m delivery_orchestrator init project-setup-full --full
+python -B -m delivery_orchestrator init project-setup-full --full
 ~~~
 
-| 你要接入什么 | 配置位置 | 如何确认填对了 |
-| --- | --- | --- |
-| 本轮要改的代码 | `repositories.<项目名>.repo`、`base`、`test_base`、`release_base` | `repo` 指向目标项目的 Git 工作目录，相对路径以 `delivery.json` 为起点。确认起始分支、测试分支、发布分支都存在。同一个 Git 项目里有多个模块时，仍登记为一个仓库。 |
-| 需求和验收条件 | `requirement.md` | 发起迭代前，先确认改动前后的行为、范围和验收条件。每轮用 `--requirement` 提交对应的文件。如果规划器发现冲突或遗漏，可在**待拍板**请负责人补充。 |
-| 规划与编码 | `planner`、`executor` | 先在终端确认助手能运行。希望从需求生成方案和任务，接模型规划器。已有方案与切片计划时，可以用文件规划器导入。 |
-| 切片内的验证 | `slice_verifier.command` | 填项目实际的测试命令，例如 Python 的单元测试，或项目已有的 Maven、npm 测试命令。确保命令从被改代码的工作目录运行。 |
-| 交付验收 | `checks.build_check`、`checks.deploy_check`、`checks.acceptance` | 由本地检查脚本或 CI 提供真实结果。每份结果应写明实际检查过的候选提交；人工用例要填核对证据。 |
+### 1. 指定本轮要改的项目
 
-配置模板含两个占位项目。只改一个项目时，保留需要的项目名，移除未使用的仓库配置。比如配置文件位于 `project-setup-full/`，目标项目在它的同级目录，可以把 `repositories.app` 填成下面这样。
+以下用一个已有单元测试的 Python 项目演示。假设 `my-app/` 和 `project-setup-full/` 同级，项目有本地分支 `main` 和 `staging`。在 `project-setup-full/delivery.json` 里，把 **`repositories` 字段的值**替换成下面的对象，其他字段保留。按你的项目修改路径和分支名，路径相对 `delivery.json` 所在目录解析。
 
 ~~~json
 {
-  "repo": "../my-app",
-  "base": "main",
-  "test_base": "staging",
-  "release_base": "main",
-  "forge": { "kind": "local" }
+  "app": {
+    "repo": "../my-app",
+    "base": "main",
+    "test_base": "staging",
+    "release_base": "main",
+    "forge": { "kind": "local" }
+  }
 }
 ~~~
 
-练习用的规划脚本和切片测试只对应退货示例。自己的项目应接入能读取你的需求和代码的规划器，并替换成自己的执行命令、测试命令和验收报告。项目还没有自动测试时，先为本轮改动写出可重复执行的核验命令，再把需要人工观察的部分列入验收。 [执行器接入示例](adapters.zh-CN.md#接入-github-copilot-cli)
+### 2. 提供需求、方案和任务
 
-第一次可以保留 `forge.kind=local`，让流程到达可验收的候选提交。使用刚刚生成的配置启动真实项目。
+在 `project-setup-full/requirement.md` 写清现有行为、期望结果和验收条件。默认文件规划器读取你准备的 `outline.md`、`design.md`、`questions.json` 和 `plan.example.json`。没有待确认的问题时，可以保留空问题列表。需要模型生成方案和任务时，另接[规划适配器](full-delivery.zh-CN.md#结构化适配器)。
+
+模板的两个示例任务分别涉及 `data` 和 `app`。只留 `app` 时，计划也要去掉针对 `data` 的任务和对它的依赖。下面是可替换整个 `plan.example.json` 的单任务示例。将任务描述和允许修改的路径改成项目里的实际内容。
+
+~~~json
+{
+  "schema": 2,
+  "slices": [
+    {
+      "id": "resume-review",
+      "task": "报销单补齐材料后恢复审核，重复提交不会重复创建审核任务。",
+      "needs": [],
+      "targets": [{"repository": "app", "scopes": ["src/reimbursement.py"]}]
+    }
+  ]
+}
+~~~
+
+这里的 `repository` 对应 `repositories` 里的 `app`，`needs` 只填还在计划中的前置任务编号。默认模板会在方案批准后代为冻结计划。要像退货练习一样单独审批计划，将 `workflow.delegate` 改为 `[]`。
+
+### 3. 接入编码助手、测试和验收
+
+- **编码助手。** 模板的 `executor` 默认调用 Codex CLI。先确认本机已安装并登录，或按[接入示例](adapters.zh-CN.md#接入-github-copilot-cli)换用自己的工具。
+- **切片测试。** 模板的 `slice_verifier.command` 为空，启动前必须填写。假设项目已有可导入的测试模块 `tests.test_reimbursement`，先在目标项目根目录运行 `python -B -m unittest -v tests.test_reimbursement`，确认能找到预期测试。再把 `slice_verifier.command` 设为 `["{python}", "-B", "-m", "unittest", "-v", "tests.test_reimbursement"]`。每个参数单独占一项。`{python}` 指启动驾驶舱的解释器，请确认它装有项目依赖。其他项目请用自己的验证命令。
+- **交付验收。** 默认配置会等待 CI 或验收工具把 `build_check.json`、`deploy_check.json` 和 `acceptance.json` 写入 `project-setup-full/evidence/`。这些报告要对应本轮实际检查的候选提交。请先安排好[报告生成和提交号核对](full-delivery.zh-CN.md#本地核验报告怎样填写)，或将 `checks` 换成自己的命令或插件。只配置切片测试，流程仍会停在等待交付报告的阶段。
+
+### 4. 启动自己的迭代
+
+回到驾驶舱项目根目录，保持 `forge.kind=local` 先验证本地流程。
 
 ~~~sh
-python -m delivery_orchestrator run --config project-setup-full/delivery.json --requirement project-setup-full/requirement.md --title "我的第一轮迭代" --ui
+python -B -m delivery_orchestrator run --config project-setup-full/delivery.json --requirement project-setup-full/requirement.md --title "报销单补齐材料后恢复审核" --ui
 ~~~
 
 ### 接 GitHub 和 CI
 
 本地检查跑通后，在各目标仓库的配置中把 `forge` 改为 `{"kind":"github","repository":"OWNER/REPO"}`，并完成 Git HTTPS 和 GitHub CLI 认证。测试和发布使用各自的目标分支。驾驶舱创建测试 PR、观察人工合入、根据证据进行验收，验收通过后再创建发布 PR。由仓库授权人员审核和合入。 [完整交付配置](full-delivery.zh-CN.md#接自己的仓库)
 
-默认文件验收适配器会从配置目录的 `evidence/` 读取 `build_check.json`、`deploy_check.json` 和 `acceptance.json`。已有 CI 可以生成这些报告，也可以用命令适配器查询。报告的 `versions` 用配置里的项目名映射实际验证过的提交；功能报告还应包括各项用例。部署在测试环境里的代码与候选不一致时，先核对测试部署来源，再重新出具报告。 [报告格式与适配器](full-delivery.zh-CN.md#结构化适配器)
+GitHub 合入后仍需提供构建、部署和功能验收报告。报告的 `versions` 用项目名映射实际验证过的候选提交。若部署来源与候选版本对不上，先核查测试部署记录再出具报告。
 
 | 停在什么地方 | 去哪里看 |
 | --- | --- |
 | 还没开始改代码 | 到**待拍板**查未确认的规则、技术方案或切片计划。 |
 | 切片失败 | 查**运行记录**里的失败步骤。若只显示命令退出码，可从 `status` 找到该切片的工作区，在同一目录复跑出错的测试命令，然后按页面重试。 |
 | 等待构建、部署或验收 | 确认测试环境或 CI 已产生本轮的报告，并核对**候选版本证据**中的提交号。 |
-| 已跑完自动测试，仍未生成发布请求 | 到**验收台账**查失败用例和待人工核对项。修复后复测，人工项填写可核对的证据。 |
+| 已跑完自动测试，仍未生成发布请求 | 到**验收与延后项**查失败用例和待人工核对项。修复后复测，人工项填写可核对的证据。检查是否还有待批准的发布请求。 |
 
 ## 启动离线演示
 
-想先熟悉界面，可以用内置的库位盘点练习。这个演示使用虚构数据和模拟执行器。准备 Git 和 Python 3.11 或更高版本，在本机终端运行下面三行。
+想先熟悉操作，可以运行内置的仓储管理系统（WMS）库位盘点练习。它使用虚构数据、模拟执行器和模拟验收结果，无需模型账号。已有源代码和 Python 3.11+ 时，在驾驶舱项目根目录只运行最后一行。用 Git 首次下载时运行下面三行。
 
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
 cd ai-iteration-cockpit
-python -m delivery_orchestrator demo --full --ui --fail-first
+python -B -m delivery_orchestrator demo --full --ui --fail-first
 ~~~
 
 如果你已经配置了 GitHub SSH，也可以用 `git clone git@github.com:tongxuanrui/ai-iteration-cockpit.git`。已经克隆过就直接进入项目目录，需要更新代码时再运行 `git pull`。你也可以把上面的命令交给能在本机运行终端命令的 AI 编码助手，并让它告诉你访问地址。
@@ -157,8 +180,4 @@ python -m delivery_orchestrator demo --full --ui --fail-first
 
 ![从盘点需求到候选版本证据的驾驶舱](images/wms-dashboard.zh-CN.png)
 
-## 换成你自己的迭代需求
-
-在 `requirement.md` 写清要实现的改动、范围和可验证的验收条件。登记涉及的 Git 仓库，配置编码助手与实际测试命令。一个 Git 仓库也可以使用完整流程。
-
-已有方案和计划时，可以使用默认文件规划器。希望根据需求自动生成大纲、技术方案和任务计划时，通过命令或插件接入模型规划器。编码助手负责按计划改代码，驾驶舱负责调度、记录审批和关联验证证据。启用 GitHub 交付后，驾驶舱可以创建测试或发布 PR，实际合入仍由人决定。 [完整交付接入指南](full-delivery.zh-CN.md#接自己的仓库) · [规划和验收适配器](full-delivery.zh-CN.md#结构化适配器)
+接下来可以[跟着视频做一轮退货练习](#跟着视频做一轮)，或[接入自己的项目](#换成自己的项目)。

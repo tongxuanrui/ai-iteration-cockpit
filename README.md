@@ -2,7 +2,7 @@
 
 **从一份已确认的需求出发，编排 AI 编码助手完成开发，交付一份经过测试、可供评审的代码。**
 
-这是一套开源的 AI 研发员工脚手架。接入项目和研发工具后，驾驶舱按任务依赖安排开发，调用项目的测试命令，并核对验收报告对应的代码版本。你在本地网页评审方案、检查改动、确认结果。默认在本地交付，接入 GitHub 后也可以创建 Pull Request（PR），由你审核合入。
+这是一套开源的 AI 研发员工脚手架。接入项目和研发工具后，驾驶舱按任务依赖安排开发，调用项目的测试命令，并核对验收报告对应的代码版本。你在本地网页评审方案、核对任务范围和验收结果，再[取回代码查看差异](#取回本地验收通过的提交)。默认在本地交付，接入 GitHub 后也可以创建 Pull Request（PR），由你审核合入。
 
 [跑离线演示](#先跑一遍演示) · [跟着视频做](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) · [接入自己的项目](#接入自己的-git-仓库) · [验证记录](#兼容性与首版状态) · [English](README.en.md)
 
@@ -13,7 +13,11 @@
 
 包裹先到了，顾客还没填退货申请，旧系统无法登记收件。新需求允许先收件、后关联申请。**同一个包裹扫两次只能记一笔，补申请后也要保留首次收件时间。**
 
-**视频教程 · 3 分 11 秒**　看驾驶舱如何调用 GitHub Copilot CLI 修改练习项目，再用测试验证改动。
+**[新版跟做教程 · 3 分 29 秒 · 1080p](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4)**　[复制命令和查看步骤](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) · [中文字幕](docs/media/return-intake.zh-CN.srt)
+
+打开新版视频，00:19 创建练习项目，01:40 把改动交给测试，02:04 自己复跑退货，02:59 开始接入自己的项目。
+
+**早期流程预览 · 3 分 11 秒**　下方录屏只展示流程。练习使用本地需求文件，两个任务的范围和顺序由示例指定。要跟做请使用上方新版教程。
 
 https://github.com/user-attachments/assets/91e2b1a3-7e58-492d-bb77-4613cd91e817
 
@@ -31,9 +35,9 @@ https://github.com/user-attachments/assets/91e2b1a3-7e58-492d-bb77-4613cd91e817
 
 [完整流程的回归测试](tests/test_pipeline.py)模拟了一次限额调整。评审通过时限额是 200，后续工具却把它改成了 300。
 
-- 在验证过程中发现代码变了，驾驶舱会要求重新评审。原先的批准只对当时看到的代码有效。
-- 验证通过后代码又被修改，驾驶舱会阻止这次提交。
-- 即使验收用例编号相同，只要验收条件或候选提交变了，也需要重新确认人工验收结果。
+- **审批后、验证开始前改了代码**，即使新版通过测试，提交前也要重新评审。批准过 200，不能直接提交 300。
+- **验证工具运行时改了代码，或验证通过后代码又变了**，驾驶舱会停止该任务，阻止提交。查明改动来源后，需要重试该任务。
+- **人工验收条件或候选提交变了**，即使用例编号相同，也要重新确认验收结果。
 
 ## 先跑一遍演示
 
@@ -171,7 +175,7 @@ git switch -c cockpit-review FETCH_HEAD
 
 ## 兼容性与首版状态
 
-**本地验证**　[版本 `c061772`](https://github.com/tongxuanrui/ai-iteration-cockpit/commit/c061772d5f6e4269359d1d5cfa4769b5f86f7dc5) 在 Windows、Python 3.14 下通过 **26 项测试**。测试使用本地 Git 和模拟的 GitHub 响应，覆盖审批后内容变更、验收条件变化、PR 创建超时重试和中断恢复。
+**本地验证**　[版本 `e4d7554`](https://github.com/tongxuanrui/ai-iteration-cockpit/commit/e4d755434c65398807c7a420cfa47a9a18171ee1) 在 Windows、Python 3.14 下通过 **27 项测试**。测试使用本地 Git 和模拟的 GitHub 响应，覆盖审批后内容变更、验收条件变化、PR 创建超时重试和中断恢复。
 
 **跨平台验证**　[查看主分支的 GitHub Actions 记录](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml?query=branch%3Amain)。每次推送都会在 Windows、macOS 和 Ubuntu 上分别安排 Python 3.11、3.14 两组测试。
 
@@ -199,7 +203,7 @@ python -m unittest discover -s tests -v
 
 ## 反馈与贡献
 
-使用时遇到问题或有接入需求，欢迎提交 [GitHub Issue](https://github.com/tongxuanrui/ai-iteration-cockpit/issues)。报告问题时，请附上操作系统、Python 版本、复现命令和错误信息。提交代码改动前可运行上面的兼容性测试。
+普通问题和接入建议可以提交到 [GitHub Issues](https://github.com/tongxuanrui/ai-iteration-cockpit/issues)。请附上复现步骤和脱敏后的错误信息。提交改动前可参考[贡献指南](CONTRIBUTING.md)。涉及安全风险时，请先阅读[安全报告说明](SECURITY.md)。
 
 ## 许可证
 

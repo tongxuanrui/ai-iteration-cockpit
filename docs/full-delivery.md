@@ -77,7 +77,7 @@ A structured command receives a JSON request on stdin and returns one JSON objec
 | `test_merge`, `release_merge` | A forge plugin returns the exact `commit` and `status: "waiting"` or `"merged"`. It can also report the actual `merge_commit`. |
 | `patrol` | An optional workflow adapter can report `questions` while delivery is waiting for external evidence. Configure its interval with `workflow.patrol.interval_seconds`. |
 
-The slice SOP runs `prepare → execute → verify → commit`. Insert typed `manual` or structured `check` steps between them. Run file-writing checks before approval and verification where possible. Reviews bind the attempt, baseline and Git tree. Edits between review and verification require another approval of the verified tree. Any change after verification blocks the slice and requires a retry. An unfinished slice verified before this upgrade may also need a retry.
+The slice SOP runs `prepare → execute → verify → commit`. Insert typed `manual` or structured `check` steps between them. Run file-writing checks before approval and verification where possible. Reviews bind the attempt, baseline and Git tree. Edits between review and the start of verification require another approval of the verified tree. If the diff changes while the verifier runs or after verification passes, the commit is blocked. Identify the cause and retry the slice. An unfinished slice verified before this upgrade may also need a retry.
 
 Before execution, the runtime checks the current design against its approval. A command executor receives the approved design with the task, scope and requirement on standard input. After a revision, only the final approved design is sent to that command. Include tests for the rules the implementation must satisfy.
 

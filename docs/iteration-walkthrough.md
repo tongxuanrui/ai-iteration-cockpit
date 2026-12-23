@@ -2,16 +2,68 @@
 
 [简体中文](iteration-walkthrough.zh-CN.md) · [Project home](../README.en.md)
 
-AI Iteration Cockpit connects requirement clarification, design, planning, coding, verification, and delivery in one iteration. This walkthrough uses a fictional warehouse cycle-count feature to show each stage and the decisions you make along the way.
+Follow the [return intake exercise](#return-intake-with-github-copilot-cli) to change code with GitHub Copilot CLI, try the [offline warehouse demo](#start-the-offline-demo) with simulated agents, or [connect your own project](#use-your-own-iteration-requirement).
+
+## Return intake with GitHub Copilot CLI
+
+A parcel arrives before the customer submits a return request. The old code rejects it. The [new requirement](../examples/return-intake/requirement.md) allows staff to register the parcel now and link the request later. A second scan must preserve the original receipt and timestamp.
+
+Use Python 3.11+, Git and a signed-in GitHub Copilot CLI. This exercise calls Copilot to prepare a design, describe the tasks and edit real code in an isolated practice project. The example fixes the file scope and task order. The data is fictional. Test and release handoffs are local confirmations. They leave `main` unchanged and do not open a GitHub PR or deploy to production.
+
+[Download the 3 min 29 s Mandarin walkthrough](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4) · [Chinese subtitles](media/return-intake.zh-CN.srt)
+
+With a local checkout, open `docs/media/return-intake.zh-CN.mp4`. The recording skips time spent waiting for the model. Expect different commit IDs, port numbers, and wording in your run.
+
+| Time | Action |
+| --- | --- |
+| 00:19 | Prepare the project and reproduce the old behavior. |
+| 00:26 | Start the iteration with a local requirement and configuration. |
+| 00:39 | Review the proposed design. At 01:10, check the two preset tasks. |
+| 01:40 | Confirm the local test handoff. |
+| 02:04 | Run the parcel scenario and check the original receipt. |
+| 02:28 | Enter evidence, check the commit, and finish the local exercise. |
+| 02:59 | [Connect your own project](#use-your-own-iteration-requirement). |
+
+### Prepare the practice project
+
+Run the commands from the cockpit repository root. Use `python3` in place of `python` if needed. The sibling directory `../return-practice` must be new or empty. If the CLI is missing from your PATH, append `--copilot "<absolute path to the executable>"` to the first command.
+
+~~~sh
+python -B examples/return-intake/prepare.py ../return-practice
+python -B ../return-practice/return-desk/scenario.py --baseline
+~~~
+
+The scenario prints Chinese messages. The baseline ends with `旧流程拒收。当前收件记录：0 条。` (rejected, zero receipts). Review the requirement in `../return-practice/setup/requirement.md`, then start the iteration.
+
+~~~sh
+python -B -m delivery_orchestrator --state-dir ../return-practice/state run --config ../return-practice/setup/delivery.json --requirement ../return-practice/setup/requirement.md --title "Receive a parcel before the return request" --ui
+~~~
+
+### Review the work and verify the outcome
+
+Open the printed local URL, save the iteration ID and keep the terminal running. In **Decisions**, choose an option and select **Confirm answer** on each card.
+
+1. **Review the design.** Check that linking a request preserves the first receipt. Approve the design. Check the plan and approve freezing it. The first task changes `receipts.py`, then the second changes `matching.py`.
+2. **Hand off to testing.** After integration, check the candidate commit for `app`. Approve preparation of the test request, then confirm the local test handoff on the next card. The exercise checks Python compilation, copies the candidate and tests to `../return-practice/test-environment/` and runs nine automated tests there.
+3. **Check a sample parcel.** When `audit-receipt-manually` appears, open another terminal in the cockpit root and run the following command.
+
+   ~~~sh
+   python -B ../return-practice/test-environment/scenario.py
+   ~~~
+
+   Check that a second scan leaves one receipt, an unrelated request is rejected and the final line still shows **09:15** and **R-101**. If these checks pass, choose **Confirm manual evidence**, enter what you observed under **Evidence or reason** and submit the card.
+4. **Finish the local handoff.** Check all ten cases under **Acceptance and follow-up**. Compare `../return-practice/test-environment/candidate.txt` with the candidate commit. Approve the release request, confirm the local release handoff, then sign off with a note identifying the local exercise and the version you checked.
+
+At **Complete**, press `Ctrl+C` to stop the server. To resume an interrupted run, use `python -B -m delivery_orchestrator --state-dir ../return-practice/state serve ITERATION_ID`. To inspect the code, run the same command with `status` in place of `serve`, find `candidates.app.workspace` and [fetch the candidate](../README.en.md#bring-a-locally-verified-commit-back-to-your-project) into a review branch in `../return-practice/return-desk/`. Verify the commit matches `candidates.app.commit`, then run `git diff main...HEAD` and `python -B -m unittest -v` there.
 
 ## Start the offline demo
 
-With Git and Python 3.11 or later installed, run:
+This separate warehouse management system (WMS) demo uses simulated agents and test results. You make the decisions in the dashboard. With Python 3.11+ and a copy of the source, run just the last command from the cockpit root. To clone with Git first, run all three.
 
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
 cd ai-iteration-cockpit
-python -m delivery_orchestrator demo --full --ui --fail-first
+python -B -m delivery_orchestrator demo --full --ui --fail-first
 ~~~
 
 If you already cloned the repository, open a terminal in its directory. Use `git pull` when you need to update the checkout. You can also [download the source ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main) and run the last command in the extracted project directory.
@@ -29,6 +81,17 @@ If your system uses `python3`, substitute it for `python`. Keep the terminal ope
 
 ## Use your own iteration requirement
 
-Describe the change, its scope, and verifiable acceptance criteria in `requirement.md`. Register your Git checkouts and configure a coding agent and your test command. The full workflow also works with a single Git repository.
+Run `python -B -m delivery_orchestrator init project-setup-full --full` from the cockpit root. Edit the generated files in `project-setup-full/`. The return exercise's adapter and tests are specific to its two Python files.
 
-Use the default file planner if you already have the design and plan. To generate the outline, design, and slice plan from a requirement, connect a model-backed planner through a command or plugin. The coding agent makes the scoped changes. The cockpit schedules work, records approvals, and ties verification evidence to the candidate commits. With GitHub handoff configured, the cockpit can open test and release pull requests for people to merge. [Full delivery setup](full-delivery.md#configure-a-delivery) · [Adapter contracts](full-delivery.md#extend-the-workflow)
+1. In `delivery.json`, set each repository's path relative to that file and use existing local branches for `base`, `test_base` and `release_base`. For a single project, keep `app` and remove `data`.
+2. Fill in `requirement.md`. The default file planner reads `outline.md`, `design.md`, `questions.json` and `plan.example.json`. For the single-project setup, remove the `contract` task targeting `data` and remove `contract` from the remaining task's `needs`. Set the task and allowed paths to match your project. Set `workflow.delegate` to `[]` if you want to approve the plan separately. To generate plans from requirements, configure a [model-backed planner](full-delivery.md#extend-the-workflow).
+3. Configure an authenticated coding agent in `executor` (the template uses Codex CLI). Fill in the empty `slice_verifier.command` array. For example, if `python -B -m unittest -v tests.test_reimbursement` runs the intended tests in your target checkout, use `["{python}", "-B", "-m", "unittest", "-v", "tests.test_reimbursement"]`. The interpreter running the cockpit must have the dependencies for that test.
+4. Arrange for your tools to [write verification reports](full-delivery.md#supply-local-verification-reports) to `evidence/build_check.json`, `evidence/deploy_check.json` and `evidence/acceptance.json`, or configure command or plugin adapters. The default workflow waits for these reports even when the slice tests pass.
+
+Keep `forge.kind` set to `local` for your first run. Start the iteration from the cockpit root.
+
+~~~sh
+python -B -m delivery_orchestrator run --config project-setup-full/delivery.json --requirement project-setup-full/requirement.md --title "Resume expense review after documents arrive" --ui
+~~~
+
+For [GitHub delivery](full-delivery.md#configure-a-delivery), configure Git HTTPS authentication, sign in to GitHub CLI and set each repository's `forge` to `{"kind":"github","repository":"OWNER/REPO"}`. Use distinct test and release targets. The cockpit opens PRs and observes human merges. Your build, deployment and acceptance tools still supply the evidence.
