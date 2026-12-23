@@ -32,6 +32,8 @@ A slice can target multiple registered repositories. All units of a prerequisite
 
 The local forge records a local handoff suitable for development and rehearsal. The GitHub forge uses Git HTTPS authentication and GitHub CLI with distinct test and release targets. It observes a human merge and records the candidate and merge commits. Teams can use a structured plugin for other code hosts. Multi-repository requests are recorded separately for reconciliation after a partial failure.
 
+The GitHub forge [reconciles existing PRs](adapters.md#state-and-recovery). On each merge check it verifies the repository, PR number, source and target branches, and candidate commit. An open PR waits. A closed, unmerged or retargeted PR blocks progress. A merged PR must have a valid merge commit ID. Build and deployment tools should record the actual revision they used.
+
 ### Supply local verification reports
 
 With the default file adapters, have CI or your verification tool check the iteration's candidates before writing reports into `project-setup-full/evidence/`. If the dashboard waits at build, deployment, or acceptance, check whether the corresponding report has been produced.
@@ -53,6 +55,14 @@ Run `python -m delivery_orchestrator status ITERATION_ID` from the cockpit direc
 
 The `build_check.json` and `deploy_check.json` reports also require `status` and the complete `versions` map. They can omit `cases`. If you started with a custom `--state-dir`, reuse it when checking status.
 
+For a manual check, include an entry like this in `cases` and record your observations in the dashboard.
+
+~~~json
+{"id":"limit-review","status":"manual","definition_version":2,"description":"Check manager approval","criteria":"A manager must approve orders over the limit"}
+~~~
+
+Retries reuse a manual confirmation only when every candidate commit and every field in that case still match. A changed case needs fresh evidence. Previous answers remain in the decision history. Bump `definition_version` when external criteria change. Put run-specific timestamps in top-level `evidence` to avoid prompting again on every run.
+
 ## Extend the workflow
 
 A structured command receives a JSON request on stdin and returns one JSON object on stdout. A Python `module:factory` may implement `run_stage(request)`. Requests include the phase, identity, idempotency key, requirement and artifacts, answers, project baselines and candidate versions. Checks must return the commits they observed for each repository.
@@ -67,7 +77,9 @@ A structured command receives a JSON request on stdin and returns one JSON objec
 | `test_merge`, `release_merge` | A forge plugin returns the exact `commit` and `status: "waiting"` or `"merged"`. It can also report the actual `merge_commit`. |
 | `patrol` | An optional workflow adapter can report `questions` while delivery is waiting for external evidence. Configure its interval with `workflow.patrol.interval_seconds`. |
 
-The slice SOP runs `prepare → execute → verify → commit`. Insert typed `manual` or structured `check` steps between them. The worktree is frozen by diff at verification and checked again before commit. For interactive executors use `{"kind":"structured","driver":{"kind":"command","command":[...]}}`. The driver can return `status: "waiting"`, a `session` reference and questions. The runtime resumes the same attempt with the saved session and operator's answers. Completed steps, decisions, executions and commits have correlated identities.
+The slice SOP runs `prepare → execute → verify → commit`. Insert typed `manual` or structured `check` steps between them. Run file-writing checks before approval and verification where possible. Reviews bind the attempt, baseline and Git tree. Edits between review and verification require another approval of the verified tree. Any change after verification blocks the slice and requires a retry. An unfinished slice verified before this upgrade may also need a retry.
+
+For interactive executors use `{"kind":"structured","driver":{"kind":"command","command":[...]}}`. The driver can return `status: "waiting"`, a `session` reference and questions. The runtime resumes the same attempt with the saved session and operator's answers. Completed steps, decisions, executions and commits have correlated identities.
 
 The workflow may delegate plan freeze and preparation of test or release requests. The audit record links each permitted delegated action to its root approval. Release checks the complete tested version vector and any unresolved cases. Test and release merges are performed by people. Production sign-off requires an evidence note.
 

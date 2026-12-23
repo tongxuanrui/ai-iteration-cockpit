@@ -11,6 +11,7 @@ from urllib import error, request
 
 from delivery_orchestrator.adapters import GitHubPublisher, command, git
 from delivery_orchestrator.contracts import Candidate, DeliveryError, parse_config, parse_plan
+from delivery_orchestrator.pipeline_tools import ProjectWorkspace
 from delivery_orchestrator.store import Store
 
 
@@ -22,6 +23,11 @@ PLAN = {
         {"id": "right", "task": "Beta", "scopes": ["right.txt"]},
         {"id": "sum", "task": "Read both inputs", "scopes": ["sum.txt"], "needs": ["left", "right"]},
     ],
+}
+GITHUB_PR = {
+    "url": "https://github.com/test-owner/test-project/pull/1",
+    "state": "OPEN", "isCrossRepository": False, "baseRefName": "main",
+    "headRefName": "delivery/fixture", "headRefOid": "verified", "mergeCommit": None,
 }
 WRITER = r"""
 import pathlib, sys
@@ -257,28 +263,28 @@ class DeliveryTest(unittest.TestCase):
         with patch("delivery_orchestrator.adapters.shutil.which", return_value="gh"):
             publisher = GitHubPublisher({"repository": "test-owner/test-project"})
 
-        pr_url = "https://github.com/test-owner/test-project/pull/1"
+        pr_url = GITHUB_PR["url"]
         with (
             patch("delivery_orchestrator.adapters.git", side_effect=[
                 "baseline\trefs/heads/main", "",
             ]) as external_git,
             patch("delivery_orchestrator.adapters.process", side_effect=[
-                pr_url, json.dumps([{"url": pr_url, "headRefOid": "verified", "isCrossRepository": False}]),
+                "[]", pr_url, json.dumps([GITHUB_PR]),
             ]) as gh,
         ):
             self.assertEqual(publisher.publish(candidate)["url"], pr_url)
             self.assertEqual(external_git.call_args.args[-1], "verified:refs/heads/delivery/fixture")
-            self.assertEqual(gh.call_args_list[0].args[0][1:3], ["pr", "create"])
-            self.assertEqual(gh.call_args_list[1].args[0][1:3], ["pr", "list"])
+            self.assertEqual([item.args[0][2] for item in gh.call_args_list], ["list", "create", "list"])
 
         with (
             patch("delivery_orchestrator.adapters.git", return_value="moved\trefs/heads/main") as external_git,
-            patch("delivery_orchestrator.adapters.process") as gh,
+            patch("delivery_orchestrator.adapters.process", return_value="[]") as gh,
         ):
             with self.assertRaisesRegex(DeliveryError, "remote base changed"):
                 publisher.publish(candidate)
             self.assertEqual(external_git.call_count, 1)
-            gh.assert_not_called()
+            self.assertEqual(gh.call_count, 1)
+            self.assertEqual(gh.call_args.args[0][1:3], ["pr", "list"])
 
     def test_github_reconciles_existing_approved_pr_before_recreating(self):
         candidate = Candidate("fixture", self.path, "main", "baseline", "verified", "Demo")
@@ -288,11 +294,113 @@ class DeliveryTest(unittest.TestCase):
             patch("delivery_orchestrator.adapters.git", return_value=(
                 "baseline\trefs/heads/main\nverified\trefs/heads/delivery/fixture"
             )) as external_git,
-            patch("delivery_orchestrator.adapters.process", return_value=json.dumps([{
-                "url": "https://github.com/test-owner/test-project/pull/1",
-                "headRefOid": "verified", "isCrossRepository": False,
-            }])) as gh,
+            patch("delivery_orchestrator.adapters.process", return_value=json.dumps([GITHUB_PR])) as gh,
         ):
             self.assertEqual(publisher.publish(candidate)["commit"], "verified")
             self.assertEqual(external_git.call_count, 1)
             self.assertEqual(gh.call_args.args[0][1:3], ["pr", "list"])
+
+
+class GitHubHandoffTest(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch("delivery_orchestrator.adapters.shutil.which", return_value="gh"))
+        self.git = self.enterContext(patch("delivery_orchestrator.adapters.git",
+                                           return_value="baseline\trefs/heads/main"))
+        self.gh = self.enterContext(patch("delivery_orchestrator.adapters.process"))
+        self.policy = {"kind": "github", "repository": "test-owner/test-project"}
+        self.publisher = GitHubPublisher(self.policy)
+        self.candidate = Candidate("fixture", ROOT, "main", "baseline", "verified", "Demo")
+
+    def test_closed_or_retargeted_pr_stops_before_recreating_a_deleted_branch(self):
+        for changed in ({"state": "CLOSED"}, {"baseRefName": "wrong"}, {"headRefOid": "changed"},
+                        {"isCrossRepository": True}, {"state": "UNKNOWN"}, {"state": "MERGED"}):
+            with self.subTest(changed=changed):
+                self.gh.return_value = json.dumps([{**GITHUB_PR, **changed}])
+                with self.assertRaises(DeliveryError):
+                    self.publisher.publish(self.candidate)
+        self.assertTrue(all(call.args[1] == "ls-remote" for call in self.git.call_args_list))
+        self.assertTrue(all(call.args[0][2] == "list" for call in self.gh.call_args_list))
+
+    def test_existing_branch_requires_one_open_or_merged_pr_on_retry(self):
+        self.git.return_value += "\nverified\trefs/heads/delivery/fixture"
+        self.gh.side_effect = [
+            json.dumps([{**GITHUB_PR, "state": "CLOSED"}]),
+            json.dumps([GITHUB_PR, {**GITHUB_PR, "url": GITHUB_PR["url"] + "2"}]),
+            json.dumps([GITHUB_PR]),
+        ]
+        with self.assertRaisesRegex(DeliveryError, "closed without merging"):
+            self.publisher.publish(self.candidate)
+        with self.assertRaisesRegex(DeliveryError, "unique"):
+            self.publisher.publish(self.candidate)
+        self.assertEqual(self.publisher.publish(self.candidate)["url"], GITHUB_PR["url"])
+        self.assertEqual([call.args[1] for call in self.git.call_args_list], ["ls-remote"] * 3)
+        self.assertEqual([call.args[0][2] for call in self.gh.call_args_list], ["list"] * 3)
+
+    def test_reconcile_after_merge_and_automatic_branch_deletion(self):
+        self.git.return_value = "moved\trefs/heads/main"
+        merged = {**GITHUB_PR, "state": "MERGED", "mergeCommit": {"oid": "a" * 40}}
+        self.gh.return_value = json.dumps([merged])
+        self.assertEqual(self.publisher.publish(self.candidate)["url"], GITHUB_PR["url"])
+        self.assertEqual(self.git.call_count, 1)
+        self.assertEqual(self.gh.call_count, 1)
+
+    def test_retry_after_create_timeout_reuses_open_request(self):
+        self.git.return_value += "\nverified\trefs/heads/delivery/fixture"
+        self.gh.side_effect = ["[]", DeliveryError("timeout"), json.dumps([GITHUB_PR])]
+        self.assertEqual(self.publisher.publish(self.candidate)["url"], GITHUB_PR["url"])
+        self.assertEqual([call.args[0][2] for call in self.gh.call_args_list], ["list", "create", "list"])
+        self.assertEqual(self.git.call_count, 1)
+
+    def observe(self, report, *, environment="test", receipt=None):
+        state = {
+            "id": "fixture", "title": "Demo",
+            "settings": {"repositories": {"app": {
+                "forge": self.policy, "test_base": "staging", "release_base": "main",
+            }}},
+            "baselines": {"app": {environment: "baseline"}},
+            "candidates": {"app": {"workspace": str(ROOT), "commit": "verified"}},
+            "requests": {environment: {"app": {
+                "kind": "github", "commit": "verified", "url": GITHUB_PR["url"], **(receipt or {}),
+            }}},
+        }
+
+        def view(command, directory):
+            self.assertEqual(command[:6], ["gh", "pr", "view", "1", "--repo", "test-owner/test-project"])
+            fields = command[command.index("--json") + 1].split(",")
+            return json.dumps({field: report[field] for field in fields if field in report})
+
+        self.gh.side_effect = view
+        return ProjectWorkspace(None, ROOT).forge(state, "app", environment, observe=True)
+
+    def test_observe_waits_for_open_then_records_exact_merge(self):
+        for environment, branch in (("test", "staging"), ("release", "main")):
+            with self.subTest(environment=environment):
+                pr = {**GITHUB_PR, "baseRefName": branch, "headRefName": f"delivery/fixture-{environment}"}
+                self.assertEqual(self.observe(pr, environment=environment)["status"], "waiting")
+                pr.update(state="MERGED", mergeCommit={"oid": "b" * 40})
+                self.assertEqual(self.observe(pr, environment=environment), {
+                    "status": "merged", "commit": "verified", "merge_commit": "b" * 40, "url": GITHUB_PR["url"],
+                })
+        self.git.assert_not_called()
+
+    def test_observe_rejects_wrong_pr_or_inconsistent_merge_evidence(self):
+        pr = {**GITHUB_PR, "baseRefName": "staging", "headRefName": "delivery/fixture-test",
+              "state": "MERGED", "mergeCommit": {"oid": "c" * 40}}
+        for changed in (
+            {"url": "https://github.com/test-owner/different/pull/1"},
+            {"url": "https://github.com/test-owner/test-project/pull/2"},
+            {"baseRefName": "main"}, {"headRefName": "delivery/fixture-release"}, {"headRefOid": "other"},
+            {"isCrossRepository": True}, {"state": "UNKNOWN"}, {"state": "CLOSED", "mergeCommit": None},
+            {"state": "OPEN"}, {"mergeCommit": None}, {"mergeCommit": {"oid": "short"}},
+            {"mergeCommit": {"oid": "0" * 40}},
+        ):
+            with self.subTest(changed=changed), self.assertRaises(DeliveryError):
+                self.observe({**pr, **changed})
+        self.git.assert_not_called()
+
+    def test_invalid_saved_receipt_does_not_query_another_request(self):
+        for changed in ({"url": "https://github.com/test-owner/different/pull/1"},
+                        {"url": "https://github.com/test-owner/test-project/pull/0"}, {"commit": "other"}):
+            with self.subTest(changed=changed), self.assertRaises(DeliveryError):
+                self.observe({}, receipt=changed)
+        self.gh.assert_not_called()

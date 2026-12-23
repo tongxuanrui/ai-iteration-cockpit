@@ -145,6 +145,8 @@ class PipelineEngine(Engine):
                 self.approve_action(run, action, subject, "local operator", decision=card_id, note=note)
             elif card.get("case"):
                 entry = run["ledger"][card["case"]]
+                if card.get("case_digest") != entry.get("case_digest"):
+                    raise DeliveryError("The acceptance case changed. Review the current report")
                 if option == "confirm" and entry.get("reported_status", entry["status"]) == "manual":
                     entry.update(status="passed", resolution=note)
                 elif option == "defer":
@@ -407,18 +409,26 @@ class PipelineEngine(Engine):
         def save(run):
             for case, item in observed.items():
                 prior = run["ledger"].get(case, {})
-                if item["status"] == "manual" and prior.get("status") == "passed" and prior.get("resolution"):
+                # The attempt and other cases may change without invalidating this particular check.
+                case_digest = fingerprint([versions, item])
+                same_case = prior.get("case_digest") == case_digest
+                if (same_case and item["status"] == "manual" and prior.get("reported_status") == "manual"
+                        and prior.get("status") == "passed" and prior.get("resolution")):
                     continue
-                run["ledger"][case] = {**item, "reported_status": item["status"]}
-                if prior.get("status") == "deferred" and item["status"] != "passed":
-                    run["ledger"][case].update(status="deferred", resolution=prior.get("resolution"))
+                entry = {**item, "reported_status": item["status"], "case_digest": case_digest}
+                entry.pop("resolution", None)  # Only the operator can supply a resolution.
+                run["ledger"][case] = entry
+                if same_case and prior.get("status") == "deferred" and item["status"] != "passed":
+                    entry.update(status="deferred", resolution=prior.get("resolution"))
                 if item["status"] != "passed":
                     choices = {"retry": "Retry verification", "defer": "Record for follow-up"}
                     if item["status"] == "manual":
                         choices["confirm"] = "Confirm manual evidence"
                     card = add_question(run, dict(id=case, title=f"Resolve acceptance case {case}", options=choices),
                                         "acceptance", digest, action="acceptance_case")
-                    run["decisions"][card]["case"] = case
+                    run["decisions"][card].update(case=case, case_digest=case_digest)
+                    if prior.get("resolution") and not same_case:
+                        run["decisions"][card]["review_changed"] = True
             if any(case["status"] != "passed" for case in run["ledger"].values()):
                 run["operation"]["status"] = "waiting"
             else:

@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from delivery_orchestrator.adapters import git
+from delivery_orchestrator.adapters import GitWorkspace, git
 from delivery_orchestrator.contracts import DeliveryError
 from delivery_orchestrator.pipeline import PipelineEngine, engine_for
 from delivery_orchestrator.pipeline_contracts import parse_delivery_plan, parse_pipeline_config
@@ -150,6 +150,125 @@ class PipelineTest(unittest.TestCase):
         git(source, "commit", "-m", "baseline")
         git(source, "branch", "staging")
         return source, git(source, "rev-parse", "HEAD")
+
+    def run_reviewed_change(self, *, verify_first):
+        repo, _ = self.prepare_git("app")
+        for name in ("outline", "design"):
+            (self.root / name).write_text("Review a limit change")
+        (self.root / "plan").write_text(json.dumps({"schema": 2, "slices": [
+            {"id": "limit", "task": "Set limit to 200", "targets": [
+                {"repository": "app", "scopes": ["limit.txt"]}]},
+        ]}))
+        def command(script):
+            return {"kind": "command", "command": ["{python}", "-c", "from pathlib import Path; " + script]}
+
+        review = {"id": "first-review", "kind": "manual"}
+        check = {"id": "rewrite", "kind": "check", "adapter": command(
+            """Path("limit.txt").write_text("300"); print('{"status":"passed"}')""")}
+        verify = {"id": "verify", "kind": "verify"}
+        middle = [verify, review, check] if verify_first else [review, check, verify]
+        settings = parse_pipeline_config({
+            "schema": 2, "repositories": {"app": {"repo": str(repo), "test_base": "staging"}},
+            "planner": {"kind": "files", "outline": "outline", "design": "design", "plan": "plan"},
+            "executor": command("Path('limit.txt').write_text('200')"),
+            "slice_verifier": command("assert int(Path('limit.txt').read_text()) > 0"),
+            "checks": {k: {"kind": "report-file", "path": k} for k in ("build_check", "deploy_check", "acceptance")},
+            "workflow": {"delegate": ["freeze_plan", "prepare_test_request"], "slice_sop": [
+                {"id": "prepare", "kind": "prepare"}, {"id": "implement", "kind": "execute"},
+                *middle, {"id": "commit", "kind": "commit"}]},
+        }, self.root / "delivery.json", self.store.root)
+        run = self.engine.create_full(settings, "Set the limit", "Limit change")
+        self.assertEqual(self.engine.advance(run)["phase"], "design")
+        self.answer(run, "design-review", "approve")
+        job = self.engine.advance(run)["jobs"]["limit--app"]
+        self.assertEqual((Path(job["workspace"]) / "limit.txt").read_text(), "200")
+        self.answer(run, "review", "approve")
+        return run, self.engine.advance(run)
+
+    def test_write_after_approval_before_verification_requires_a_new_review(self):
+        run, state = self.run_reviewed_change(verify_first=False)
+        self.assertEqual(state["phase"], "build")
+        job = state["jobs"]["limit--app"]
+        self.assertEqual(job["status"], "waiting")
+        self.assertIsNone(job["commit"])
+        self.assertFalse(state["candidates"])
+        self.assertEqual((Path(job["workspace"]) / "limit.txt").read_text(), "300")
+        card, = self.open_cards(run)
+        old = job["steps"]["first-review"]["subject"]
+        self.assertTrue(card["review_changed"])
+        self.assertNotEqual(old, card["subject"])
+        self.engine = engine_for(Store(self.store.root), run)
+        with self.assertRaises(DeliveryError):
+            self.engine.answer(run, card["id"], old, "approve", "")
+        self.answer(run, "review", "approve")
+        final = self.engine.advance(run)
+        self.assertEqual(final["phase"], "test_merge")
+        self.assertEqual(final["jobs"]["limit--app"]["steps"]["first-review"]["subject"], card["subject"])
+        self.assertEqual(git(Path(final["candidates"]["app"]["workspace"]), "show", "HEAD:limit.txt"), "300")
+
+    def test_write_after_verification_blocks_even_an_approved_slice(self):
+        _, state = self.run_reviewed_change(verify_first=True)
+        job = state["jobs"]["limit--app"]
+        self.assertEqual(job["status"], "failed")
+        self.assertIn("changed after successful verification", job["error"])
+        self.assertFalse(state["candidates"])
+
+    def test_unexpected_change_during_commit_cannot_reach_integration(self):
+        run, _ = self.run_reviewed_change(verify_first=False)
+        self.answer(run, "review", "approve")
+        original = GitWorkspace.commit
+
+        def changed(job, start):
+            (Path(job["workspace"]) / "limit.txt").write_text("400")
+            return original(job, start)
+
+        with patch.object(GitWorkspace, "commit", side_effect=changed):
+            state = self.engine.advance(run)
+        job = state["jobs"]["limit--app"]
+        self.assertIn("Committed tree differs", job["error"])
+        self.assertIsNone(job["commit"])
+        self.assertFalse(state["candidates"])
+
+    def test_manual_confirmation_is_bound_to_case_definition_and_commits(self):
+        run = self.engine.create_full(demo_settings(False), "Acceptance", "Case identity", demo=True)
+        versions = {"app": "a", "data": "b"}
+        case = {"id": "ui", "status": "manual", "definition_version": 1,
+                "description": "Check user display", "criteria": ["Visible in English"]}
+
+        def report(attempt, current, commits):
+            result = {"status": "passed", "cases": [current, {"id": "sync", "status": "passed"}]}
+            save, event, digest = self.engine.acceptance(self.store.get(run), result, attempt, commits)
+            return self.store.record(run, event, digest, save)
+
+        self.store.record(run, "fixture", "", lambda state: state.update(phase="acceptance"))
+        state = report(1, case, versions)
+        for attempt, (field, value) in enumerate([
+            ("description", "Check manager approval"),
+            ("criteria", ["Manager must approve"]),
+            ("definition_version", 2),
+            ("commits", {"app": "a", "data": "new"}),
+        ], 2):
+            with self.subTest(field=field):
+                before, = self.open_cards(run)
+                self.answer(run, "ui", "confirm", "Checked prior criteria")
+                if field == "commits":
+                    versions = value
+                else:
+                    case = {**case, field: value}
+                state = report(attempt, case, versions)
+                self.assertEqual(state["phase"], "acceptance")
+                self.assertEqual(state["ledger"]["ui"]["status"], "manual")
+                self.assertNotIn("resolution", state["ledger"]["ui"])
+                self.assertNotIn("acceptance", state["stage_evidence"])
+                after, = self.open_cards(run)
+                self.assertTrue(after["review_changed"])
+                self.assertNotEqual(before["case_digest"], after["case_digest"])
+                self.assertNotEqual(before["id"], after["id"])
+        self.answer(run, "ui", "confirm", "Checked manager approval")
+        passed = report(6, dict(reversed(list(case.items()))), versions)
+        self.assertEqual(passed["phase"], "release_request")
+        self.assertEqual(passed["ledger"]["ui"]["resolution"], "Checked manager approval")
+        self.assertEqual(self.open_cards(run), [])
 
     def test_two_real_repositories_with_structured_adapters_and_version_gates(self):
         fixtures = {repo: self.prepare_git(repo) for repo in ("app", "data")}

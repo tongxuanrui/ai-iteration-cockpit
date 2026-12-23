@@ -38,6 +38,8 @@ python -m delivery_orchestrator run --config project-setup-full/delivery.json --
 
 构建、部署和功能验收默认读取 `evidence` 目录下对应的结构化报告。仓库的 CI 或验收工具可以输出这些文件，字段见下面的表。报告尚未生成时会持续等待，已有报告仍必须匹配本轮所有候选提交。需要直接查询远端时，换成命令或插件适配器。
 
+GitHub 交付会[核对已有 PR](adapters.zh-CN.md#状态与恢复)。确认合入时，再核对仓库、PR 编号、来源分支、目标分支和候选提交。开放的 PR 继续等待，关闭未合入、改投其他分支或缺少有效合入提交号都会阻止流程推进。只有 GitHub 报告已合入并返回合入提交号，流程才会记下该仓库的合入结果。构建与部署工具还应记录实际使用的版本。
+
 ### 本地核验报告怎样填写
 
 使用默认的文件适配器时，先让 CI 或验收工具核对本轮候选版本，再写入 `project-setup-full/evidence/`。窗口停在构建、部署或验收阶段且显示等待时，检查相应报告是否已经生成。
@@ -58,6 +60,14 @@ python -m delivery_orchestrator run --config project-setup-full/delivery.json --
 ~~~
 
 `build_check.json` 和 `deploy_check.json` 同样需要 `status` 和完整的 `versions`，可省略 `cases`。如果启动时另设了 `--state-dir`，查询状态时使用同一路径。
+
+需要人工验收时，将下面这样的用例放进 `cases`，在网页中核对当前要求并填入实测证据。
+
+~~~json
+{"id":"limit-review","status":"manual","definition_version":2,"description":"核对经理审批","criteria":"超过额度时必须由经理确认"}
+~~~
+
+重试时，只有各仓库的候选提交和这条用例的全部字段都未变，才会沿用人工确认。改变描述、验收标准或版本后，旧证据保留在历史答复里，当前用例需要重新确认。若标准放在外部文档里，修改标准时请同时更新 `definition_version`。将每次运行都变化的时间戳放在报告顶层的 `evidence` 中，以免重复发起确认。
 
 ## 结构化适配器
 
@@ -82,7 +92,9 @@ python -m delivery_orchestrator run --config project-setup-full/delivery.json --
 
 ### 切片 SOP 与执行器
 
-SOP 内的 `prepare → execute → verify → commit` 是交付顺序。可在其中插入 `{ "id": "team-review", "kind": "manual", "title": "核对切片结果" }`，或 `kind: "check"` 并配置结构化 `adapter`。切片验收通过后，再次检查改动的指纹，确认提交内容与验收时一致。
+SOP 内的 `prepare → execute → verify → commit` 是交付顺序。可在其中插入 `{ "id": "team-review", "kind": "manual", "title": "核对切片结果" }`，或 `kind: "check"` 并配置结构化 `adapter`。
+
+建议将会改文件的步骤放在核验和人工审批之前。每次审批绑定本次执行的基线和 Git 文件树。审批后、核验前发生改动，提交前会再次请求受影响的审批。核验后内容又变，切片会停止，需要重试。升级前已核验但尚未提交的旧切片也可能需要重新执行。
 
 普通命令执行器从标准输入收到任务文本。需要回传问题、保留执行器会话时，可改用 `{"kind":"structured","driver":{"kind":"command","command":[...]}}`。这个适配器收到 `slice_sop` 请求，含 `workspace`、`scopes`、`task`、`session` 和完整身份链。它可以返回 `status: "waiting"`、`session`、`questions`。答复后框架把同一会话标识和答复交回适配器。完成时返回 `status: "passed"`。切片记录、人工问题和提交都关联到迭代、交付、仓库、切片、SOP、步骤、执行尝试、分支和提交。
 

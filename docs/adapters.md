@@ -83,4 +83,6 @@ Use `DeliveryError` for an operator-facing error. Keep credentials in the tool's
 
 An iteration ID identifies the frozen plan. Each retry gets its own attempt number and working directory. State changes and activity events are stored in one SQLite transaction. The worker lock makes each iteration single-writer for execution. A restart restores completed steps and pending approvals. An interrupted external step waits for a retry, at which point the adapter reconciles the prior attempt using the stable operation key.
 
-The built-in workflow handles one repository per iteration. The configurable parts are dependencies, scopes, concurrency, approval points and the three tool adapters. The Git workspaces are isolated per attempt; the executor is responsible for its own process sandbox.
+The basic workflow handles one repository per iteration. Git workspaces are isolated per attempt. The executor is responsible for its own process sandbox.
+
+For the GitHub publisher, ready means a single matching PR is open or merged. A retry checks the repository, source and target branches, and candidate commit even if the delivery branch has already been deleted. A PR closed without merging blocks handoff. To continue with it, reopen the original PR in GitHub and retry. Resolve any branch or commit mismatch first, or start a new iteration on the updated base. The publisher never reopens or merges PRs on its own.

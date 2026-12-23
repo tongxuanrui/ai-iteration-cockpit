@@ -89,6 +89,8 @@ class LocalPublisher:
 
 
 class GitHubPublisher:
+    PR_FIELDS = "url,state,baseRefName,headRefName,headRefOid,isCrossRepository,mergeCommit"
+
     def __init__(self, config: dict):
         self.repo = config.get("repository", "")
         if not isinstance(self.repo, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", self.repo):
@@ -107,7 +109,8 @@ class GitHubPublisher:
         current = found.get(head_ref)
         if current and current != candidate.commit:
             raise DeliveryError("The remote delivery branch has a different commit")
-        existing = self.find(candidate, branch) if current else None
+        # An earlier attempt may have succeeded and the merged branch may already be gone.
+        existing = self.find(candidate, branch)
         if existing:
             return existing
         if found.get(base_ref) != candidate.baseline:
@@ -131,15 +134,62 @@ class GitHubPublisher:
         return receipt
 
     def find(self, candidate: Candidate, branch: str) -> dict[str, str] | None:
-        result = process(
-            ["gh", "pr", "list", "--repo", self.repo, "--head", branch, "--base", candidate.base,
-             "--state", "all", "--json", "url,headRefOid,isCrossRepository"],
+        # Query by the iteration branch alone so that a retargeted PR blocks a duplicate.
+        matches = json.loads(process(
+            ["gh", "pr", "list", "--repo", self.repo, "--head", branch,
+             "--state", "all", "--limit", "2", "--json", self.PR_FIELDS],
             candidate.workspace,
+        ))
+        if not isinstance(matches, list) or len(matches) > 1:
+            raise DeliveryError("Cannot identify a unique GitHub PR for the delivery branch")
+        if not matches:
+            return None
+        pr = matches[0]
+        self.check_pr(candidate, pr)
+        return {"kind": "github", "commit": candidate.commit, "url": pr["url"]}
+
+    def pr_number(self, url: str) -> str:
+        match = isinstance(url, str) and re.fullmatch(
+            rf"https://github\.com/{re.escape(self.repo)}/pull/([1-9][0-9]*)", url, re.ASCII | re.IGNORECASE,
         )
-        for pr in json.loads(result):
-            if not pr["isCrossRepository"] and pr["headRefOid"] == candidate.commit:
-                return {"kind": "github", "commit": candidate.commit, "url": pr["url"]}
-        return None
+        if not match:
+            raise DeliveryError("Expected a GitHub PR URL for the configured repository")
+        return match[1]
+
+    def check_pr(self, candidate: Candidate, pr: dict, number: str | None = None) -> str | None:
+        if not isinstance(pr, dict):
+            raise DeliveryError("Expected a GitHub PR object")
+        actual_number = self.pr_number(pr.get("url"))
+        if (
+            (number is not None and actual_number != number)
+            or pr.get("isCrossRepository") is not False
+            or pr.get("baseRefName") != candidate.base
+            or pr.get("headRefName") != f"delivery/{candidate.iteration_id}"
+            or pr.get("headRefOid") != candidate.commit
+        ):
+            raise DeliveryError("GitHub PR does not match the approved request, branches and candidate commit")
+        state = pr.get("state")
+        if state == "CLOSED":
+            raise DeliveryError("GitHub PR was closed without merging. Reopen it or start a new iteration")
+        if state == "OPEN" and pr.get("mergeCommit") is None:
+            return None
+        if state != "MERGED":
+            raise DeliveryError("Unexpected GitHub PR state")
+        merge = pr.get("mergeCommit")
+        oid = merge.get("oid") if isinstance(merge, dict) else None
+        if not isinstance(oid, str) or not re.fullmatch(r"[0-9a-f]{40}", oid) or oid == "0" * 40:
+            raise DeliveryError("GitHub PR is missing a valid merge commit")
+        return oid
+
+    def observe(self, candidate: Candidate, url: str) -> dict[str, str]:
+        number = self.pr_number(url)
+        report = json.loads(process(
+            ["gh", "pr", "view", number, "--repo", self.repo, "--json", self.PR_FIELDS], candidate.workspace,
+        ))
+        merged = self.check_pr(candidate, report, number)
+        if merged is None:
+            return {"status": "waiting", "commit": candidate.commit}
+        return {"status": "merged", "commit": candidate.commit, "merge_commit": merged, "url": url}
 
 
 def load_adapter(role: str, config: dict):

@@ -30,6 +30,8 @@ const fullLabels = {
     signoffQuestion: "Sign off production verification", unitReview: "Review the implementation and checks",
     download: "Download", importDesign: "Import revised design", revisionHistory: "Design revisions",
     delegatedApprovals: "Delegated approvals",
+    definitionVersion: "Case version",
+    caseChanged: "The case or candidate changed. Check the current result before confirming.",
 
   },
   zh: {
@@ -56,6 +58,8 @@ const fullLabels = {
     signoffQuestion: "确认生产签收并填写证据", unitReview: "确认这个切片的实现和检查结果",
     download: "下载", importDesign: "导入修订版方案", revisionHistory: "方案版本",
     delegatedApprovals: "授权代办",
+    definitionVersion: "用例版本",
+    caseChanged: "验收用例或候选版本已变化。请按当前要求重新核对。",
 
   },
 };
@@ -71,6 +75,7 @@ function pipelineCardTitle(card) {
   };
   if (known[card.question]) return fullCopy(known[card.question]);
   if (language === "zh") {
+    if (card.unit && card.review_changed) return "审批后代码有变化，请重新核对 · " + card.owner;
     if (card.case) return "处理验收用例 · " + (fullCopy(card.case) || card.case);
     if (card.question === "freeze-plan") return "确认冻结此切片计划";
     if (card.question === "test-merge") return "确认测试请求已合入";
@@ -113,6 +118,10 @@ function renderFullCards(cards) {
     const choices = node("fieldset");
     choices.append(node("legend", pipelineCardTitle(card)));
     if (card.unit) choices.append(node("p", card.unit));
+    if (card.case) {
+      if (card.review_changed) choices.append(node("p", fullCopy("caseChanged")));
+      appendCaseDetails(choices, current.state.ledger[card.case]);
+    }
     for (const [key, label] of Object.entries(card.options)) {
       const line = node("label", undefined, "decision-option");
       const input = node("input");
@@ -157,6 +166,14 @@ function appendEvidence(list, label, value) {
   list.append(group);
 }
 
+function appendCaseDetails(parent, entry) {
+  const version = entry.definition_version ?? entry.version;
+  if (version != null) parent.append(node("p", fullCopy("definitionVersion") + " · " + version));
+  for (const value of [entry.description, entry.criteria, entry.acceptance_criteria]) {
+    if (value != null) parent.append(node("p", typeof value === "string" ? value : JSON.stringify(value)));
+  }
+}
+
 function renderFullEvidence(state) {
   const list = element("evidence");
   list.replaceChildren();
@@ -191,6 +208,7 @@ function renderFullEvidence(state) {
   element("ledger").replaceChildren(...entries.map((entry) => {
     const row = node("li");
     row.append(node("strong", fullCopy(entry.id) || entry.id), node("span", fullCopy(entry.status) || copy(entry.status)));
+    appendCaseDetails(row, entry);
     if (entry.resolution) row.append(node("p", entry.resolution));
     return row;
   }));

@@ -177,6 +177,8 @@ class ProjectWorkspace:
             for question in found:
                 card = add_question(run, question, step["id"], subject, unit=job["id"])
                 run["decisions"][card]["execution"] = job["execution_id"]
+                if step["kind"] == "manual" and step["id"] in job["steps"]:
+                    run["decisions"][card]["review_changed"] = True
 
         self.store.record(state["id"], "decision.requested", f"{job['id']}/{step['id']}", save)
         return True
@@ -184,7 +186,22 @@ class ProjectWorkspace:
     @staticmethod
     def diff_digest(path: Path, start: str) -> str:
         git(path, "add", "-A", "--")
-        return fingerprint(git(path, "diff", "--cached", "--binary", start))
+        # Bind the exact Git tree to its baseline, independent of diff rendering or text encoding.
+        return fingerprint([start, git(path, "write-tree")])
+
+    def review_step(self, state: dict, job: dict, step: dict, diff: str) -> bool:
+        subject = fingerprint([job["execution_id"], diff])
+        prior = job["steps"].get(step["id"])
+        if prior and prior.get("subject") == subject:
+            return True
+        title = step["title"]
+        if prior:
+            title = f"Changes since approval. Review again. {title}"
+        question = dict(id="review", title=title, options={"approve": "Approve", "retry": "Restart slice"})
+        if self.step_questions(state, job, step, [question], subject):
+            return False
+        self.checkpoint(state, job, step, step_evidence={"subject": subject})
+        return True
 
     def execute(self, state: dict, job: dict) -> dict:
         repo = job["repository"]
@@ -242,12 +259,9 @@ class ProjectWorkspace:
                         raise DeliveryError("Slice verifier changed the proposed diff")
                 self.checkpoint(state, job, step, verified_diff=verified, step_evidence={"diff": verified})
             elif kind == "manual":
-                question = dict(id="review", title=step["title"], options={"approve": "Approve", "retry": "Restart slice"})
                 diff = "simulated" if simulated else self.diff_digest(path, job["start_commit"])
-                subject = fingerprint([job["execution_id"], diff])
-                if self.step_questions(state, job, step, [question], subject):
+                if not self.review_step(state, job, step, diff):
                     return {"status": "waiting", "resume": True, "message": f"Review {step['id']}"}
-                self.checkpoint(state, job, step, step_evidence={"subject": subject})
             elif kind == "check":
                 outcome = run_stage(step["adapter"], request_for(
                     latest, "slice_sop", job=job, step=step, workspace=str(path),
@@ -262,10 +276,17 @@ class ProjectWorkspace:
                 if simulated:
                     result = {"commit": fingerprint([job["id"], job["task"], job["start_commit"]]), "files": 1}
                 else:
-                    if self.diff_digest(path, job["start_commit"]) != job["verified_diff"]:
+                    diff = self.diff_digest(path, job["start_commit"])
+                    if diff != job["verified_diff"]:
                         raise DeliveryError("Slice changed after successful verification")
+                    for review in state["settings"]["slice_sop"]:
+                        if review["kind"] == "manual" and not self.review_step(state, job, review, diff):
+                            return {"status": "waiting", "resume": True, "message": f"Repeat review {review['id']}"}
                     result = workspace.commit(job, job["start_commit"])
-                    git(path, "update-ref", f"refs/heads/{identity['branch']}", "HEAD")
+                    tree = git(path, "rev-parse", result["commit"] + "^{tree}")
+                    if fingerprint([job["start_commit"], tree]) != diff:
+                        raise DeliveryError("Committed tree differs from the verified slice")
+                    git(path, "update-ref", f"refs/heads/{identity['branch']}", result["commit"])
                 self.checkpoint(state, job, step, **result, step_evidence={"commit": result["commit"]})
                 return result
         if job.get("commit"):
@@ -310,18 +331,7 @@ class ProjectWorkspace:
             local["settings"] = {**settings, "publisher": {"kind": "github", "repository": publisher.repo}}
             result = self.git_workspace(repo).publish(local, candidate)
             return {**result, "status": "ready"}
-        url = state["requests"][environment][repo]["url"]
-        number = url.rstrip("/").split("/")[-1]
-        if not number.isascii() or not number.isdigit():
-            raise DeliveryError("Invalid GitHub pull request number")
-        report = json.loads(process([
-            "gh", "pr", "view", number, "--repo", publisher.repo, "--json", "state,headRefOid,mergeCommit",
-        ], candidate.workspace))
-        if report["headRefOid"] != candidate.commit or report["state"] == "CLOSED":
-            raise DeliveryError(f"The {environment} request for {repo} changed or closed")
-        if report["state"] != "MERGED":
-            return {"status": "waiting", "commit": candidate.commit}
-        merge_commit = report.get("mergeCommit", {}).get("oid")
-        if not merge_commit:
-            raise DeliveryError(f"No merged commit reported for {repo}")
-        return {"status": "merged", "commit": candidate.commit, "merge_commit": merge_commit, "url": url}
+        receipt = state["requests"][environment][repo]
+        if receipt.get("kind") != "github" or receipt.get("commit") != candidate.commit:
+            raise DeliveryError(f"The {environment} request for {repo} does not match the candidate")
+        return publisher.observe(candidate, receipt.get("url"))
