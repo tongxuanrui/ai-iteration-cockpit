@@ -21,7 +21,9 @@ With a local checkout, open `docs/media/return-intake.zh-CN.mp4`. The recording 
 | 00:39 | Review the proposed design. At 01:10, check the two preset tasks. |
 | 01:40 | Confirm the local test handoff. |
 | 02:04 | Run the parcel scenario and check the original receipt. |
-| 02:28 | Enter evidence, check the commit, and finish the local exercise. |
+| 02:28 | Enter your results and check that all nine automated tests and the manual check passed. |
+| 02:42 | Compare the full commit ID in `test-environment/candidate.txt` with the one shown for `app` before signing off locally. |
+| 02:56 | Review the diff and rerun the tests on a review branch in `return-desk`. |
 | 02:59 | [Connect your own project](#use-your-own-iteration-requirement). |
 
 ### Prepare the practice project

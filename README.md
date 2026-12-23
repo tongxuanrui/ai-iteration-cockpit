@@ -15,7 +15,7 @@
 
 **视频教程 · 3 分 29 秒 · 1080p**　[跟着视频做](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) · [下载视频](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4) · [中文字幕](docs/media/return-intake.zh-CN.srt)
 
-https://github.com/user-attachments/assets/c5cca9a1-d8ec-4c87-9c13-d90e0179c8ef
+https://github.com/user-attachments/assets/d65887a7-dd06-4ddd-b7ac-5455efbc05eb
 
 00:19 创建练习项目 · 01:40 交给测试 · 02:04 复跑退货流程 · 02:59 接入自己的项目
 

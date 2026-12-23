@@ -15,7 +15,7 @@ A customer sends an item back before filing a return request. The old system ref
 
 **Video · 3 min 29 s · Mandarin, 1080p** · [English instructions](docs/iteration-walkthrough.md#return-intake-with-github-copilot-cli) · [Download video](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4) · [Chinese subtitles](docs/media/return-intake.zh-CN.srt)
 
-https://github.com/user-attachments/assets/c5cca9a1-d8ec-4c87-9c13-d90e0179c8ef
+https://github.com/user-attachments/assets/d65887a7-dd06-4ddd-b7ac-5455efbc05eb
 
 00:19 Prepare the project · 01:40 Hand off to testing · 02:04 Check the parcel · 02:59 Connect your project
 
