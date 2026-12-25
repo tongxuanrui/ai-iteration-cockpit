@@ -62,7 +62,8 @@ class CommandExecutor:
     def __init__(self, config: dict):
         self.argv, self.timeout = command(config)
 
-    def execute(self, request: SliceRequest) -> None:
+    @staticmethod
+    def prompt_for(request: SliceRequest) -> str:
         prompt = (
             f"Iteration {request.iteration_id}, slice {request.slice_id}\n"
             f"Allowed repository paths: {', '.join(request.scopes)}\n"
@@ -77,7 +78,10 @@ class CommandExecutor:
             )
         if request.identity:
             prompt += "\nExecution identity:\n" + json.dumps(request.identity, ensure_ascii=False)
-        process(self.argv, request.workspace, prompt=prompt, timeout=self.timeout)
+        return prompt
+
+    def execute(self, request: SliceRequest) -> None:
+        process(self.argv, request.workspace, prompt=self.prompt_for(request), timeout=self.timeout)
 
 
 class CommandVerifier:
@@ -198,6 +202,12 @@ class GitHubPublisher:
 
 
 def load_adapter(role: str, config: dict):
+    if role == "executor" and config["kind"] == "agent-api":
+        from .agent_api import ApiExecutor
+        return ApiExecutor(config)
+    if role == "executor" and config["kind"] == "agent":
+        from .agent_cli import AgentExecutor
+        return AgentExecutor(config)
     factory = {
         ("executor", "command"): CommandExecutor,
         ("verifier", "command"): CommandVerifier,
@@ -310,6 +320,12 @@ class GitWorkspace:
         self.clone(candidate.workspace, path, candidate.commit)
         verification = Candidate(**{**vars(candidate), "workspace": path})
         load_adapter("verifier", state["settings"]["verifier"]).verify(verification)
+        if git(path, "rev-parse", "HEAD") != candidate.commit:
+            raise DeliveryError("Verifier changed the checked-out commit")
+        # Test reports and caches may be new files in this disposable clone.
+        # Changes to the index or tracked files invalidate the result.
+        if git(path, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=untracked"):
+            raise DeliveryError("Verifier changed the index or tracked files")
 
     def publish(self, state: dict, candidate: Candidate) -> dict:
         if git(candidate.workspace, "rev-parse", "HEAD") != candidate.commit:

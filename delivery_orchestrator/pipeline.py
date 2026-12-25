@@ -248,6 +248,12 @@ class PipelineEngine(Engine):
             from .pipeline_demo import demo_stage
             return demo_stage(state, phase)
         config = state["settings"]["checks"][phase] if phase in CHECKS else state["settings"]["planner"]
+        if config["kind"] == "agent-api":
+            payload["project_files"] = {
+                name: repo["executor"]["files"]
+                for name, repo in state["settings"]["repositories"].items()
+                if repo["executor"]["kind"] == "agent-api"
+            }
         return run_stage(config, request_for(state, phase, **payload), self.store.root / state["id"])
 
     def content_phase(self, state: dict, phase: str, attempt: int):

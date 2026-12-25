@@ -81,7 +81,7 @@ class DeliveryTest(unittest.TestCase):
         git(path, "commit", "-m", "Fixture baseline")
         return git(path, "rev-parse", "HEAD")
 
-    def run_fixture(self, repo, config, plan=PLAN):
+    def run_fixture(self, repo, config, plan=PLAN, *, code=0):
         config_path = self.path / "delivery.json"
         plan_path = self.path / "plan.json"
         requirement = self.path / "requirement.md"
@@ -90,7 +90,7 @@ class DeliveryTest(unittest.TestCase):
         requirement.write_text("Expose a fictional visitor guide.", encoding="utf-8")
         return self.state_for(
             "run", "--config", str(config_path), "--plan", str(plan_path),
-            "--requirement", str(requirement), "--title", "Test delivery",
+            "--requirement", str(requirement), "--title", "Test delivery", code=code,
         )
 
     @unittest.skipUnless(os.name == "nt", "Windows npm launchers")
@@ -143,6 +143,47 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(state["receipt"]["commit"], state["candidate"]["commit"])
                 self.assertEqual(git(repo, "rev-parse", "HEAD"), baseline)
                 self.assertEqual(git(repo, "status", "--porcelain"), "")
+
+    def test_verifier_must_leave_the_checked_commit_and_tracked_files_intact(self):
+        repo = self.path / "project"
+        self.create_repository(repo, {"limit.txt": "100"})
+        plan = {"schema": 1, "slices": [
+            {"id": "limit", "task": "Set the limit to 200", "scopes": ["limit.txt"]},
+        ]}
+        write_limit = "from pathlib import Path; Path('limit.txt').write_text('150')"
+        rewrite = "from pathlib import Path; Path('limit.txt').write_text('200')"
+        for case, command in (
+            ("unstaged", ["{python}", "-c", rewrite + "; assert Path('limit.txt').read_text() == '200'"]),
+            ("staged", ["{python}", "-c", rewrite +
+                        "; import subprocess; subprocess.check_call(['git', 'add', 'limit.txt'])"]),
+            ("different commit", ["git", "checkout", "--detach", "HEAD^"]),
+        ):
+            with self.subTest(case=case):
+                state = self.run_fixture(repo, {
+                    "workflow": {"approvals": ["candidate"]},
+                    "executor": {"kind": "command", "command": ["{python}", "-c", write_limit]},
+                    "verifier": {"kind": "command", "command": command},
+                }, plan, code=1)
+                self.assertEqual(state["phase"], "verify")
+                self.assertEqual(state["operation"]["status"], "failed")
+                self.assertIn("Verifier changed", state["operation"]["error"])
+                self.assertIsNone(state["evidence"])
+                self.assertIsNone(state["receipt"])
+                self.assertEqual((Path(state["candidate"]["workspace"]) / "limit.txt").read_text(), "150")
+
+    def test_verifier_can_generate_untracked_test_reports(self):
+        repo = self.path / "project"
+        self.create_repository(repo, {"marker": "baseline"})
+        state = self.run_fixture(repo, {
+            "workflow": {"approvals": []},
+            "executor": {"kind": "command", "command": ["{python}", "-c", WRITER]},
+            "verifier": {"kind": "command", "command": [
+                "{python}", "-c", "from pathlib import Path; Path('result.xml').write_text('<testsuite/>')",
+            ]},
+        }, {"schema": 1, "slices": [PLAN["slices"][0]]})
+        self.assertEqual(state["phase"], "complete")
+        self.assertEqual(state["receipt"]["commit"], state["candidate"]["commit"])
+        self.assertFalse((Path(state["candidate"]["workspace"]) / "result.xml").exists())
 
     def test_modified_candidate_is_not_delivered(self):
         repo = self.path / "project"

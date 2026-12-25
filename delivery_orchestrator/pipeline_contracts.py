@@ -48,6 +48,8 @@ def branch(value, name: str) -> str:
 def structured(value, name: str, *, builtin: str | None = None) -> dict:
     config = adapter_config(value, name)
     allowed = {"command", "plugin"}
+    if name == "planner":
+        allowed.add("agent-api")
     if builtin:
         allowed.add(builtin)
     if config["kind"] not in allowed:

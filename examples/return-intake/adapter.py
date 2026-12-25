@@ -3,12 +3,12 @@
 import json
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 
 COCKPIT = Path(__file__).resolve().parents[2]
 EDITABLE = ("receipts.py", "matching.py")
+TEST_FILES = (*EDITABLE, "test_returns.py", "scenario.py")
 CASES = {
     "existing-return": "ReceiveTests.test_existing_registered_return",
     "receive-first": "ReceiveTests.test_unregistered_return_can_be_received",
@@ -92,6 +92,13 @@ def verify_slice() -> int:
     return subprocess.call([sys.executable, "-B", "-m", "unittest", "-v", *tests[changed[0]]])
 
 
+def verify_files(directory: Path, expected: dict[str, bytes]) -> None:
+    for name, content in expected.items():
+        path = directory / name
+        if not path.is_file() or path.read_bytes() != content:
+            raise ValueError(f"{name} does not match the approved candidate")
+
+
 def check_candidate(request: dict, state: Path, staging: Path) -> dict:
     phase = request["phase"]
     iteration = request["identity"]["iteration"]
@@ -102,21 +109,29 @@ def check_candidate(request: dict, state: Path, staging: Path) -> dict:
     head = git("rev-parse", "HEAD", cwd=candidate)
     if request["versions"] != {"app": head}:
         raise ValueError("The current checkout is not the approved candidate")
+    # A matching HEAD or candidate.txt alone cannot identify a modified test copy.
+    approved = {
+        name: subprocess.check_output(["git", "cat-file", "blob", f"{head}:{name}"], cwd=candidate)
+        for name in TEST_FILES
+    }
+    verify_files(candidate, approved)
     result = {"status": "passed", "versions": {"app": head}, "evidence": {"commit": head}}
 
     if phase == "build_check":
         for name in EDITABLE:
-            compile((candidate / name).read_bytes(), name, "exec")
+            compile(approved[name], name, "exec")
         result["evidence"]["check"] = "Python compilation"
     elif phase == "deploy_check":
         staging.mkdir(parents=True, exist_ok=True)
-        for name in (*EDITABLE, "test_returns.py", "scenario.py"):
-            shutil.copy2(candidate / name, staging / name)
+        for name, content in approved.items():
+            (staging / name).write_bytes(content)
+        verify_files(staging, approved)
         (staging / "candidate.txt").write_text(head + "\n", encoding="utf-8")
         result["evidence"]["check"] = "Copied approved checkout to a separate local test directory"
     elif phase == "acceptance":
         if (staging / "candidate.txt").read_text(encoding="utf-8").strip() != head:
             raise ValueError("The test directory belongs to a different candidate")
+        verify_files(staging, approved)
         cases = []
         for label, test in CASES.items():
             process = subprocess.run([sys.executable, "-B", "-m", "unittest", f"test_returns.{test}"],
@@ -124,6 +139,7 @@ def check_candidate(request: dict, state: Path, staging: Path) -> dict:
             cases.append({"id": label, "status": "failed" if process.returncode else "passed"})
             if process.returncode:
                 print(process.stderr, file=sys.stderr)
+        verify_files(staging, approved)
         result["status"] = "failed" if any(case["status"] == "failed" for case in cases) else "passed"
         result["cases"] = [*cases, {"id": "audit-receipt-manually", "status": "manual"}]
         result["evidence"]["check"] = "Nine automated tests and a receipt audit"

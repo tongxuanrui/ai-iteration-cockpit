@@ -14,7 +14,7 @@
         "approvals": {"type": "array", "items": {"enum": ["plan", "candidate"]}}
       }
     },
-    "executor": {"oneOf": [{"$ref": "#/$defs/command"}, {"$ref": "#/$defs/plugin"}]},
+    "executor": {"oneOf": [{"$ref": "#/$defs/agent"}, {"$ref": "#/$defs/agentApi"}, {"$ref": "#/$defs/command"}, {"$ref": "#/$defs/plugin"}]},
     "verifier": {"oneOf": [{"$ref": "#/$defs/command"}, {"$ref": "#/$defs/plugin"}]},
     "publisher": {
       "oneOf": [
@@ -33,6 +33,33 @@
     }
   },
   "$defs": {
+    "agentApi": {
+      "type": "object",
+      "required": ["kind", "provider", "files"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "agent-api"},
+        "protocol": {"type": "string"},
+        "workflow_id": {"type": "string", "pattern": "^[0-9]{1,64}$"},
+        "provider": {"type": "string", "minLength": 1},
+        "endpoint": {"type": "string", "minLength": 1},
+        "model": {"type": "string"},
+        "api_key_env": {"type": "string"},
+        "files": {"type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 900}
+      }
+    },
+    "agent": {
+      "type": "object",
+      "required": ["kind", "provider"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "agent"},
+        "provider": {"enum": ["codebuddy", "claude", "codex", "qwen", "gemini"]},
+        "launcher": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 86400, "default": 900}
+      }
+    },
     "command": {
       "type": "object",
       "required": ["kind", "command"],

@@ -8,6 +8,79 @@ The framework owns dependency scheduling, source snapshots, slice scope validati
 | Verifier | `verify(Candidate) -> None` | Run the required checks in a fresh checkout of the candidate commit. Return after all checks pass. Raise on failure. The verified commit becomes the subject of approval. |
 | Publisher | `publish(Candidate) -> dict[str, str]` | Reconcile an existing result before creating an external change. Use the iteration ID as the stable operation key. Return a receipt with `kind`, `commit`, and optionally `url`. |
 
+## Choose a coding agent
+
+For hosted agents, enterprise gateways or a model endpoint, see [agent and model APIs](agents.md). To register work from a chat client, see [local MCP](mcp.md).
+
+The cockpit assigns each task to a coding CLI in a temporary Git checkout. It checks the changed paths, runs your verifier and records the exact revision for review. A team using WorkBuddy can register work from the desktop and choose a separate coding agent. If you want Tencent's coding tool to edit files, make sure `codebuddy` is available in the terminal.
+
+| Coding tool | Provider | Result checked |
+| --- | --- | --- |
+| [Tencent WorkBuddy Code CLI](https://www.codebuddy.cn/docs/cli/installation) | `codebuddy` | JSON result and file operation statuses when supplied |
+| [Claude Code](https://code.claude.com/docs/en/cli-reference) | `claude` | Final JSON result and permission denials |
+| [Codex CLI](https://developers.openai.com/codex/noninteractive) | `codex` | Final completion event and failed file changes |
+| [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/) | `qwen` | Non-interactive result and tool status |
+| [Gemini CLI](https://geminicli.com/docs/cli/headless/) | `gemini` | Non-interactive task result |
+
+Gemini CLI may reject execution in an untrusted directory. Review its [folder trust settings](https://geminicli.com/docs/cli/trusted-folders/) for the dedicated checkout. Run `python examples/check_agent.py gemini --work-parent TRUSTED_DIRECTORY` in an approved location. Avoid trusting the entire temporary directory.
+
+### Start from WorkBuddy desktop
+
+After setting up a project, zip the `iteration-cockpit` folder containing [SKILL.md](../integrations/workbuddy/iteration-cockpit/SKILL.md). Follow [Tencent's skill import instructions](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) to upload it. Select the cockpit source root as the working directory and allow local Python commands. Only use trusted checkouts, plugins and configuration.
+
+> Register the expense change in team-setup. Use delivery.json, plan.json and requirement.md from that folder. Title it “Route resubmissions to the original reviewer”. Store progress in ../team-state and give me the iteration ID.
+
+The skill uses `run --prepare-only` to load the configuration, prepare the repositories and save the iteration without advancing it. Run the suggested `serve` command to begin the configured workflow and handle approvals in your browser. You can ask WorkBuddy for progress using the same state directory and iteration ID. The skill uses `status ID --brief` to return a summary without task content. You can also use the CLI presets below independently of the desktop skill.
+
+### Try a small expense routing change
+
+From the cockpit root, use Python 3.11+, Git and one of the installed CLIs. Substitute the provider from the table for `codebuddy` in the following three commands to switch tools.
+
+1. Check the local version and help output. A result of `"flags": "present"` leaves authentication and model access untested.
+
+~~~sh
+python -m delivery_orchestrator check-agent codebuddy
+~~~
+
+2. Sign in through the CLI and run an optional exercise. It uses your configured model and may incur charges.
+
+~~~sh
+python examples/check_agent.py codebuddy
+~~~
+
+The [exercise](../examples/check_agent.py) creates a temporary Git project and requests two changes in `routing.json`. Resubmitted expenses go back to their original reviewer and duplicate submissions are ignored. The script simulates approvals, verifies the file and commit, and checks the local delivery receipt. Look for both `"local_delivery": true` and `"source_unchanged": true`. The project is removed afterwards. No remote PR is created. Use your own business tests for a real project.
+
+3. Generate the basic workflow in a new directory.
+
+~~~sh
+python -m delivery_orchestrator init team-setup --agent codebuddy
+~~~
+
+Set the repository path, base branch and `verifier.command` in `team-setup/delivery.json`. Add the confirmed requirement to `requirement.md` and specify tasks, allowed paths and dependencies in `plan.json`. Follow [basic verification](../README.en.md#start-with-basic-verification) with `team-setup` as the configuration directory.
+
+For design review, multiple repositories or staged acceptance, use `python -m delivery_orchestrator init team-full --full --agent codebuddy`. Follow the [full guide](full-delivery.md#configure-a-delivery) to configure repositories, planning, `slice_verifier.command` and evidence sources. The agent preset configures only the executor. The default planner reads files. Connect a model-backed planner separately to generate designs.
+
+### Change an existing executor
+
+Keep your existing verification and delivery settings. Replace only the `executor` section in `delivery.json`.
+
+~~~json
+{
+  "executor": {
+    "kind": "agent",
+    "provider": "codebuddy",
+    "timeout_seconds": 900
+  }
+}
+~~~
+
+In a full workflow you can keep `codebuddy` as the default and set `"executor": {"kind": "agent", "provider": "claude"}` under an existing `repositories.web`. Start a new iteration after changing the configuration. Existing iterations keep their original settings. There is no automatic fallback to another provider.
+
+- **Installation** — The executor searches PATH, including common Windows npm installations. For a custom installation set `"launcher": ["C:/tools/agent.exe"]` or list Node and its entry script using absolute paths. Preset flags are appended automatically. The probe and sample use PATH only.
+- **Data** — The CLI receives the requirement, task, approved paths and any approved design. Check that the tool may process this material. Manage credentials in the CLI. Keep secrets out of project settings and requirements. The scope check before commit does not isolate a tool from the host.
+- **Permissions** — The Tencent and Claude presets limit built-in tools to file search, reading and editing and use strict MCP configuration. Codex uses `workspace-write`. Timeouts, failed responses, missing changes and out-of-scope changes block the task. If Codex cannot write on Windows, check workspace and sandbox permissions with a disposable project first.
+- **Other tools** — For clients accepting tasks over standard input, use the command adapter below. For questions and resumed sessions see [structured adapters](full-delivery.md#extend-the-workflow).
+
 ## Command adapter
 
 Set `kind` to `command` and specify an argument array. The executable is resolved from PATH or an absolute path. It receives arguments directly. On Windows, use a native executable or run an explicit Python or Node wrapper. `{python}` selects the current Python interpreter. A nonzero exit code or timeout blocks the iteration.

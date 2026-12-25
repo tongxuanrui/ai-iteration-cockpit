@@ -18,6 +18,10 @@ python -m delivery_orchestrator demo --full --ui --fail-first
 python -m delivery_orchestrator init project-setup-full --full
 ~~~
 
+使用腾讯编码助手时，在上述命令末尾加 `--agent codebuddy`。也可以选择 `qwen`、`gemini`、`claude` 或 `codex`。顶层 `executor` 是默认助手。需要另一个助手负责某个项目时，在 `repositories` 的对应条目下单独设置 `executor`。[先在临时项目试跑](adapters.zh-CN.md#选择-ai-编码助手)
+
+想让模型生成方案时可同时加 `--planner-api qwen`。这种模板不生成规划文件，改为在 `planner` 中配置模型接口。也可以用 `--agent-api` 接入能按约定回传文件的智能体。[千问规划与腾讯智能体协作示例](agents.zh-CN.md)
+
 在生成的 `project-setup-full/` 中编辑这些文件。
 
 1. 在 `delivery.json` 的 `repositories` 中登记每个本地仓库及其开发基线、测试目标分支和发布目标分支。如果本轮只涉及一个仓库，保留对应的条目，并同步修改计划里的仓库标识。

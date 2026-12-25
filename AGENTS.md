@@ -21,6 +21,10 @@ The demo prints the local URL and iteration ID. Use `--no-browser` on the demo c
 
 ## Use the scaffold
 
+Use `python -m delivery_orchestrator list-agents` to discover all presets. [Agent APIs](docs/agents.md) support planning via `--full --planner-api PROVIDER` and explicit file editing via `--agent-api PROVIDER`. [MCP clients](docs/mcp.md) can register confirmed requirements and check progress. API checks stay offline unless explicitly invoked with `--live`.
+
+To select a coding CLI, append `--agent PROVIDER` to either init command. See [agent presets](docs/adapters.md#choose-a-coding-agent). `check-agent PROVIDER` checks local flags. The optional `python examples/check_agent.py PROVIDER` uses the configured model and may incur charges. A chat integration can register an iteration with `run --prepare-only` and check `status ID --brief` without advancing it. Opening `serve ID` starts processing.
+
 | Mode | Generate | Edit before running |
 | --- | --- | --- |
 | Single repository, schema 1 | `python -m delivery_orchestrator init project-setup` | Edit `delivery.json`, `requirement.md`, and `plan.json`. Set the target checkout, base branch, executor, and actual `verifier.command`. |

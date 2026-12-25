@@ -1,10 +1,38 @@
 # AI 自动化迭代驾驶舱 · AI Iteration Cockpit
 
-**从一份已确认的需求出发，编排 AI 编码助手完成开发，交付一份经过测试、可供评审的代码。**
+**让团队已有的 AI 助手按项目规则开发，把一份确认过的需求变成可复测、可评审的代码。**
 
-这是一套开源的 AI 研发员工脚手架。接入项目和研发工具后，驾驶舱按任务依赖安排开发，调用项目的测试命令，并核对验收报告对应的代码版本。你在本地网页评审方案、核对任务范围和验收结果，再[取回代码查看差异](#取回本地验收通过的提交)。默认在本地交付，接入 GitHub 后也可以创建 Pull Request（PR），由你审核合入。
+企业可以用这套开源 **AI 研发员工脚手架** 搭建自己的研发流程。接入 Git 项目和测试工具后，驾驶舱按任务依赖调度编码助手，检查改动范围，运行测试，并记录审批结果和对应的代码版本。
 
-[跑离线演示](#先跑一遍演示) · [跟着视频做](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) · [接入自己的项目](#接入自己的-git-仓库) · [验证记录](#兼容性与首版状态) · [English](README.en.md)
+[接入现有项目](#团队如何跑通第一轮迭代) · [查看支持的工具](#团队已有的工具怎么接) · [免账号试跑](#先跑一遍演示) · [看实操视频](#从一份退货需求看开发和验收) · [English](README.en.md)
+
+## 有了 WorkBuddy，为什么还要驾驶舱？
+
+[WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/Overview) 能拆解和执行任务。装好[配套技能](docs/adapters.zh-CN.md#从-workbuddy-桌面端发起迭代)后，你可以在对话里登记需求、查进度。**团队在驾驶舱里配置开发、审批和验收规则，换了编码助手也能沿用。**
+
+比如，昨天测试通过了，今天 AI 又改了代码。还能用昨天的报告交付吗？在完整流程中，驾驶舱会核对 Git 提交号。**报告和代码版本对不上，就暂停交付，等新版验证通过。** [查看回归测试](tests/test_pipeline.py)
+
+## 团队已有的工具怎么接
+
+比如，业务同事在 WorkBuddy 登记需求。负责人启动迭代，千问起草方案，团队审核后由 Qwen Code 改代码。驾驶舱调用项目测试，核对结果，团队决定是否合入。
+
+| 用途 | 可选工具与接入指南 |
+| --- | --- |
+| 登记需求、查进度 | [WorkBuddy 桌面技能](docs/adapters.zh-CN.md#从-workbuddy-桌面端发起迭代)、[本地 MCP 客户端](docs/mcp.zh-CN.md) |
+| [拟方案、拆任务](docs/agents.zh-CN.md#让千问规划腾讯助手开发) | 阿里千问、腾讯混元、DeepSeek、Kimi、智谱 GLM、豆包、OpenAI GPT、Claude、Gemini |
+| [在项目里改代码](docs/adapters.zh-CN.md#选择-ai-编码助手) | 腾讯 WorkBuddy Code（`codebuddy`）、Qwen Code、Claude Code、Codex CLI、Gemini CLI。另有 [GitHub Copilot CLI 示例](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮)。 |
+| [接智能体和工作流](docs/agents.zh-CN.md#可选-api) | 腾讯 ADP、阿里百炼应用、Dify、扣子。按约定返回方案或修改指定文件。 |
+| [接内部服务](docs/agents.zh-CN.md#连接自有服务) | Ollama、兼容 OpenAI Chat Completions 的服务、Webhook。也可接入 TokenHub 和硅基流动。 |
+
+[5 个编码助手预设和 19 项 API 配置](docs/agents.zh-CN.md)包括通用协议和工作流。网页由一名负责人在本机操作。请用团队账号验证所选服务，项目尚未逐家完成线上联调。
+
+## 团队如何跑通第一轮迭代
+
+1. **选一个小改动。** 比如，报销单补交发票后应回到原审批人，连点两次也只能生成一条待办。把这两条写进需求和验收标准。
+2. **接上项目和测试。** [配置项目路径、分支、编码助手和测试命令](#接入自己的-git-仓库)。已有任务计划可从[基础流程](#从基础验收开始)开始。需要模型拆任务，就用[完整流程](docs/full-delivery.zh-CN.md#接自己的仓库)。
+3. **核对这次改动。** 看测试是否通过、待办是否交给了原审批人。[取回代码复测](#取回本地验收通过的提交)，或[配置 GitHub](#配置完整交付和-github) 创建待人工合入的 Pull Request（PR）。
+
+[适用场景](#可以用在哪些项目) · [跟着视频做](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) · [验证记录](#兼容性与首版状态)
 
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -13,11 +41,11 @@
 
 包裹先到了，顾客还没填退货申请，旧系统无法登记收件。新需求允许先收件、后关联申请。**同一个包裹扫两次只能记一笔，补申请后也要保留首次收件时间。**
 
-**视频教程 · 3 分 29 秒 · 1080p**　[跟着视频做](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) · [下载视频](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4) · [中文字幕](docs/media/return-intake.zh-CN.srt)
+**[看完整视频 · 3 分 29 秒 · 1080p](docs/media/return-intake.zh-CN.mp4)**　[跟着视频做](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) · [中文字幕](docs/media/return-intake.zh-CN.srt)
 
-https://github.com/user-attachments/assets/d65887a7-dd06-4ddd-b7ac-5455efbc05eb
+00:00 企业怎么接入 · 00:09 可选工具 · 00:16 为什么要核对版本 · 00:24 开始退货实操 · 02:29 复测
 
-00:19 创建练习项目 · 01:40 交给测试 · 02:04 复跑退货流程 · 02:59 接入自己的项目
+[![视频片段预览。点击观看企业接入和 Copilot 退货练习](docs/media/team-delivery-preview.gif)](docs/media/return-intake.zh-CN.mp4)
 
 1. **交给驾驶舱。** 启动时指定[已确认的需求文档](examples/return-intake/requirement.md)。在网页里核对技术方案，确认它会保留原始收件记录。
 2. **看 AI 怎么改。** 练习预先限定了两个文件和改动顺序。Copilot 先改收件逻辑，再改申请关联逻辑。驾驶舱把通过检查的改动合成一个待验收的版本。
@@ -27,7 +55,21 @@ https://github.com/user-attachments/assets/d65887a7-dd06-4ddd-b7ac-5455efbc05eb
 
 ## 可以用在哪些项目
 
-适合用 Git 管理代码、已有测试命令的软件项目。例如给报销系统增加补材料后恢复审核的功能，或让前端和后端一起支持新的订单状态。一次迭代可以涉及一个或多个 Git 仓库。
+适合使用 Git 管理代码、有明确验收规则的软件项目。以开头的报销需求为例，看看团队怎么把业务规则变成可复测的结果。
+
+| 团队想复用的能力 | 在报销项目中怎么用 |
+| --- | --- |
+| 编排开发任务 | 先改审批接口，再让依赖这个接口的页面使用新状态。任务可以分布在一个或多个 Git 仓库。 |
+| 对照版本验收 | 用项目测试检查“重复提交只生成一条待办”，[把结果和对应的提交号一起交给驾驶舱](docs/full-delivery.zh-CN.md#本地核验报告怎样填写)。 |
+| 保留人工判断 | 由业务负责人核对待办是否交给原审批人。验收条件或候选提交变化时，要重新确认。 |
+
+### 已经有 AI 编码助手，还需要驾驶舱吗？
+
+偶尔改一个文件，直接使用编码助手就能完成。如果团队每次交付都要核对改动范围、审批记录和测试版本，可以把这些检查配置成可重复执行的流程。已有构建和验收系统可通过[命令或 Python 插件](docs/full-delivery.zh-CN.md#结构化适配器)接入。
+
+如果前端和后端分别发布，[完整流程](docs/full-delivery.zh-CN.md)会逐个核对两个项目的提交号。缺少构建、部署或验收报告时会等待。
+
+网页供本机单人操作。试点时可由一名负责人运行驾驶舱，团队沿用现有的评审和发布流程。
 
 ### 审批后代码又变了，原来的批准还有效吗？
 
@@ -36,6 +78,12 @@ https://github.com/user-attachments/assets/d65887a7-dd06-4ddd-b7ac-5455efbc05eb
 - **审批后、验证开始前改了代码**，即使新版通过测试，提交前也要重新评审。批准过 200，不能直接提交 300。
 - **验证工具运行时改了代码，或验证通过后代码又变了**，驾驶舱会停止该任务，阻止提交。查明改动来源后，需要重试该任务。
 - **人工验收条件或候选提交变了**，即使用例编号相同，也要重新确认验收结果。
+
+**自己验证一次。** 在驾驶舱项目根目录运行以下测试，需要 Python 3.11+ 和 Git。测试会创建临时 Git 项目，模拟审批后改动代码、部署报告引用旧版本等情况，检查驾驶舱是否拦截。无需模型账号，也不会发布代码。
+
+~~~sh
+python -m unittest discover -s tests -p "test_pipeline.py" -v
+~~~
 
 ## 先跑一遍演示
 
@@ -140,7 +188,7 @@ python -m delivery_orchestrator init project-setup
 ~~~
 
 1. 在 `project-setup/delivery.json` 中设置目标仓库路径 `repo` 和已有基线分支 `base`。相对路径以配置文件所在目录为准，Windows 路径可在 JSON 中使用正斜杠。
-2. 配置执行器和验收命令。脚手架带有 Codex CLI 接入示例，使用时需先安装并登录。将 `verifier.command` 改为项目实际测试命令，`{python}` 表示启动驾驶舱的同一个 Python 解释器。 [GitHub Copilot CLI 接入示例](docs/adapters.zh-CN.md#接入-github-copilot-cli)
+2. 配置编码助手和测试命令。默认模板使用 Codex 命令。可在初始化命令末尾加 `--agent qwen` 等[编码助手选项](docs/adapters.zh-CN.md#选择-ai-编码助手)，也可[接入模型或智能体 API](docs/agents.zh-CN.md)。将 `verifier.command` 改为项目实际测试命令，`{python}` 表示启动驾驶舱的同一个 Python 解释器。 [GitHub Copilot CLI 接入示例](docs/adapters.zh-CN.md#接入-github-copilot-cli)
 3. 在 `requirement.md` 写需求，在 `plan.json` 填切片任务、允许修改的文件或目录，以及前置依赖 `needs`。重叠的改动范围需要有明确的依赖顺序。
 4. 启动迭代，到网页审批计划和验收通过的候选版本，然后核对本地交付记录。
 
@@ -148,7 +196,7 @@ python -m delivery_orchestrator init project-setup
 python -m delivery_orchestrator run --config project-setup/delivery.json --plan project-setup/plan.json --requirement project-setup/requirement.md --title "我的第一个迭代" --ui
 ~~~
 
-第一次接入时，先在一个临时 Git 仓库确认执行器能实际保存文件。Windows 上通过 npm 安装 Codex CLI 时，可以沿用模板中的 `codex`，并确认 `node.exe` 可用。需要指定某个安装版本时，把 `executor.command` 的第一项改成对应可执行文件的绝对路径。
+第一次接入时，先安装并登录所选工具，在[临时 Git 项目里试跑](docs/adapters.zh-CN.md#用一条报销规则验证接入)。Windows 上通过 npm 安装工具时，请确认 `node.exe` 可用。指定安装路径时，默认命令模板使用 `executor.command`，助手预设使用 `executor.launcher`。
 
 ### 取回本地验收通过的提交
 
@@ -173,7 +221,7 @@ git switch -c cockpit-review FETCH_HEAD
 
 ## 兼容性与首版状态
 
-**本地验证**　[版本 `e4d7554`](https://github.com/tongxuanrui/ai-iteration-cockpit/commit/e4d755434c65398807c7a420cfa47a9a18171ee1) 在 Windows、Python 3.14 下通过 **27 项测试**。测试使用本地 Git 和模拟的 GitHub 响应，覆盖审批后内容变更、验收条件变化、PR 创建超时重试和中断恢复。
+**本地验证**　Windows、Python 3.14 下通过 68 项自动化测试。[跨厂商用例](tests/test_agent_api.py)用本机模拟服务返回千问的任务计划和腾讯 ADP 的文件改动，在临时 Git 项目中执行检查。审批和外部系统响应由测试模拟。可按[接入指南](docs/agents.zh-CN.md#试用前检查)复测。
 
 **跨平台验证**　[查看主分支的 GitHub Actions 记录](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml?query=branch%3Amain)。每次推送都会在 Windows、macOS 和 Ubuntu 上分别安排 Python 3.11、3.14 两组测试。
 

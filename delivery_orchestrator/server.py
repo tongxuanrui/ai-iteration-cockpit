@@ -14,6 +14,9 @@ from .pipeline import PipelineEngine, advance_or_view
 
 
 ASSETS = Path(__file__).with_name("ui")
+# Byte limits on the JSON envelope. The engine separately limits a decision
+# note to 2,000 characters, each of which can take up to 12 bytes when escaped.
+REQUEST_LIMITS = {"/api/import-design": 1_200_000, "/api/answer": 32 * 1024}
 
 
 def view(engine: Engine, run_id: str, token: str) -> dict:
@@ -100,7 +103,7 @@ def serve(engine: Engine, run_id: str, port: int, *, open_browser: bool = True) 
                 return
             try:
                 size = int(self.headers.get("Content-Length", "0"))
-                maximum = 1_200_000 if self.path == "/api/import-design" else 4096
+                maximum = REQUEST_LIMITS.get(self.path, 4096)
                 if not 0 < size <= maximum:
                     raise ValueError
                 data = json.loads(self.rfile.read(size))

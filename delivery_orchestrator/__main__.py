@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import sys
 import time
 from pathlib import Path
 
+from .agent_cli import PROVIDERS, preset, probe
 from .contracts import DeliveryError, parse_config, parse_plan, read_json
 from .engine import Engine
 from .pipeline import PipelineEngine, advance_or_view, engine_for
@@ -16,7 +18,15 @@ from .server import serve
 from .store import Store
 
 
-def scaffold(directory: Path, full: bool = False):
+def scaffold(directory: Path, full: bool = False, agent: str | None = None, *,
+             agent_api: str | None = None, planner_api: str | None = None):
+    if planner_api and not full:
+        raise DeliveryError("--planner-api requires --full")
+    if agent_api is not None or planner_api is not None:
+        from .agent_api import PRESETS, api_template
+        for name in (agent_api, planner_api):
+            if name is not None and name not in PRESETS:
+                raise DeliveryError("Unknown agent API provider. Use list-agents for available presets.")
     directory.mkdir(parents=True, exist_ok=True)
     files = {
         "delivery.json": {
@@ -38,6 +48,16 @@ def scaffold(directory: Path, full: bool = False):
     }
     if full:
         files = scaffold_full()
+    if agent:
+        files["delivery.json"]["executor"] = preset(agent)
+    if agent_api:
+        files["delivery.json"]["executor"] = api_template(agent_api, editing=True)
+    if planner_api:
+        files["delivery.json"]["planner"] = api_template(planner_api, editing=False)
+        # Keep the generated task plan visible for review before any execution.
+        files["delivery.json"]["workflow"]["delegate"] = []
+        for unused in ("outline.md", "design.md", "questions.json", "plan.example.json"):
+            files.pop(unused, None)
     if any((directory / filename).exists() for filename in (*files, "requirement.md")):
         raise DeliveryError("Scaffold files already exist. Choose a new directory")
     for filename, document in files.items():
@@ -50,6 +70,10 @@ def scaffold(directory: Path, full: bool = False):
     with (directory / "requirement.md").open("x", encoding="utf-8") as handle:
         handle.write("# Requirement\n\nDescribe the change and its acceptance conditions.\n")
     print(f"Scaffold created in {directory.resolve()}")
+    if agent_api or planner_api:
+        print("Set API endpoints, model IDs where required, and credentials via environment variables.")
+    if agent_api:
+        print("List exact paths in executor.files. Only approved paths in the current task can be shared.")
     if full:
         (directory / "evidence").mkdir(exist_ok=True)
         print("Edit the repository paths, planner inputs and slice verifier. Connect your real evidence sources.")
@@ -64,6 +88,18 @@ def parser() -> argparse.ArgumentParser:
     init = cmds.add_parser("init", help="Generate editable config, plan and requirement")
     init.add_argument("directory", type=Path)
     init.add_argument("--full", action="store_true", help="Generate a full delivery scaffold")
+    tools = init.add_mutually_exclusive_group()
+    tools.add_argument("--agent", choices=PROVIDERS, help="Coding CLI preset (codebuddy = WorkBuddy Code CLI)")
+    tools.add_argument("--agent-api", metavar="PROVIDER", help="API file editor preset. See list-agents.")
+    init.add_argument("--planner-api", metavar="PROVIDER", help="API planner for --full. See list-agents.")
+    cmds.add_parser("list-agents", help="List coding CLI and API presets without any network requests")
+    api = cmds.add_parser("check-agent-api", help="Validate API configuration and optionally send a test prompt")
+    api.add_argument("--config", type=Path, required=True)
+    api.add_argument("--role", choices=("executor", "planner"), default="executor")
+    api.add_argument("--repository", help="Check the executor for this registered repository")
+    api.add_argument("--live", action="store_true", help="Send a small synthetic prompt (may incur charges)")
+    check = cmds.add_parser("check-agent", help="Check local CLI version and flags without sending a task")
+    check.add_argument("provider", choices=PROVIDERS, help="codebuddy = WorkBuddy Code CLI")
     demo = cmds.add_parser("demo", help="Start a simulated iteration")
     demo.add_argument("--ui", action="store_true")
     demo.add_argument("--full", action="store_true", help="Use the end-to-end orchestration")
@@ -73,7 +109,10 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--plan", type=Path, help="Slice plan for schema 1 configurations")
     run.add_argument("--requirement", type=Path, required=True)
     run.add_argument("--title", required=True)
-    run.add_argument("--ui", action="store_true")
+    start = run.add_mutually_exclusive_group()
+    start.add_argument("--ui", action="store_true")
+    start.add_argument("--prepare-only", action="store_true",
+                       help="Save the iteration and print a brief summary without advancing it")
     ui = cmds.add_parser("serve", help="Open or reopen an iteration in the browser")
     ui.add_argument("id")
     for cmd in (demo, run, ui):
@@ -82,7 +121,9 @@ def parser() -> argparse.ArgumentParser:
     for name in ("status", "advance", "approve", "retry", "answer", "pause", "resume", "watch", "import-design"):
         cmd = cmds.add_parser(name)
         cmd.add_argument("id")
-        if name == "approve":
+        if name == "status":
+            cmd.add_argument("--brief", action="store_true", help="Only show phase and task counts")
+        elif name == "approve":
             cmd.add_argument("subject", help="The current approval subject shown by status")
         elif name == "answer":
             cmd.add_argument("card")
@@ -96,11 +137,41 @@ def parser() -> argparse.ArgumentParser:
     return cli
 
 
+def brief(state: dict) -> dict:
+    """Keep project details, prompts, file paths and error text out of chat."""
+    return {
+        "id": state["id"], "mode": state["mode"], "phase": state["phase"],
+        "operation": state["operation"]["status"], "paused": state.get("paused", False),
+        "jobs": dict(Counter(job["status"] for job in state["jobs"].values())),
+    }
+
+
 def main() -> int:
     args = parser().parse_args()
     try:
         if args.command == "init":
-            scaffold(args.directory, args.full)
+            scaffold(args.directory, args.full, args.agent, agent_api=args.agent_api, planner_api=args.planner_api)
+            return 0
+        if args.command == "list-agents":
+            from .agent_http import PRESETS
+            print(json.dumps({"cli": PROVIDERS, "api": PRESETS}, indent=2))
+            return 0
+        if args.command == "check-agent-api":
+            from .agent_api import check_api
+            document = read_json(args.config)
+            config = document.get(args.role)
+            if args.repository is not None:
+                repos = document.get("repositories")
+                if (args.role != "executor" or not isinstance(repos, dict)
+                        or not isinstance(repos.get(args.repository), dict)):
+                    raise DeliveryError("Choose a registered repository for executor checks")
+                config = repos[args.repository].get("executor", config)
+            if not isinstance(config, dict) or config.get("kind") != "agent-api":
+                raise DeliveryError("The selected role does not use an agent API")
+            print(json.dumps(check_api(config, editing=args.role == "executor", live=args.live), indent=2))
+            return 0
+        if args.command == "check-agent":
+            print(json.dumps(probe(args.provider), indent=2))
             return 0
 
         if args.command == "run":
@@ -139,6 +210,10 @@ def main() -> int:
         else:
             run_id = args.id
             engine = engine_for(store, run_id)
+
+        if args.command == "run" and args.prepare_only:
+            print(json.dumps(brief(store.get(run_id)), indent=2))
+            return 0
 
         if args.command == "serve" or getattr(args, "ui", False):
             print(f"Iteration {run_id}", flush=True)
@@ -179,7 +254,8 @@ def main() -> int:
 
         state.pop("settings", None)
         state.pop("requirement", None)
-        print(json.dumps(state, ensure_ascii=True, indent=2))
+        output = brief(state) if args.command == "status" and args.brief else state
+        print(json.dumps(output, ensure_ascii=True, indent=2))
         if state["operation"]["status"] == "failed" or any(
             job["status"] == "failed" for job in state["jobs"].values()
         ):

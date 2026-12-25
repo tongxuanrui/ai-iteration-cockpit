@@ -2,7 +2,7 @@
 
 [简体中文](iteration-walkthrough.zh-CN.md) · [Project home](../README.en.md)
 
-Follow the [return intake exercise](#return-intake-with-github-copilot-cli) to change code with GitHub Copilot CLI, try the [offline warehouse demo](#start-the-offline-demo) with simulated agents, or [connect your own project](#use-your-own-iteration-requirement).
+The first 24 seconds show how teams can connect [their existing agents](agents.md) and check the revision under test. Follow the [return intake exercise](#return-intake-with-github-copilot-cli) to change code with GitHub Copilot CLI, try the [offline warehouse demo](#start-the-offline-demo) with simulated agents, or [connect your own project](#use-your-own-iteration-requirement).
 
 ## Return intake with GitHub Copilot CLI
 
@@ -10,21 +10,25 @@ A parcel arrives before the customer submits a return request. The old code reje
 
 Use Python 3.11+, Git and a signed-in GitHub Copilot CLI. This exercise calls Copilot to prepare a design, describe the tasks and edit real code in an isolated practice project. The example fixes the file scope and task order. The data is fictional. Test and release handoffs are local confirmations. They leave `main` unchanged and do not open a GitHub PR or deploy to production.
 
-[Download the 3 min 29 s Mandarin walkthrough](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4) · [Chinese subtitles](media/return-intake.zh-CN.srt)
+[Download the 3 min 29 s Mandarin walkthrough](media/return-intake.zh-CN.mp4) · [Chinese subtitles](media/return-intake.zh-CN.srt)
 
 With a local checkout, open `docs/media/return-intake.zh-CN.mp4`. The recording skips time spent waiting for the model. Expect different commit IDs, port numbers, and wording in your run.
 
 | Time | Action |
 | --- | --- |
-| 00:19 | Prepare the project and reproduce the old behavior. |
-| 00:26 | Start the iteration with a local requirement and configuration. |
-| 00:39 | Review the proposed design. At 01:10, check the two preset tasks. |
-| 01:40 | Confirm the local test handoff. |
-| 02:04 | Run the parcel scenario and check the original receipt. |
-| 02:28 | Enter your results and check that all nine automated tests and the manual check passed. |
-| 02:42 | Compare the full commit ID in `test-environment/candidate.txt` with the one shown for `app` before signing off locally. |
-| 02:56 | Review the diff and rerun the tests on a review branch in `return-desk`. |
-| 02:59 | [Connect your own project](#use-your-own-iteration-requirement). |
+| 00:00 | See how WorkBuddy, the coding agent and the cockpit share tasks. |
+| 00:09 | [Choose the tools](agents.md) for planning and coding. |
+| 00:16 | See why a report for an older revision stops delivery. |
+| 00:24 | Review the approved requirement in the Copilot exercise. |
+| 00:44 | Prepare the project and reproduce the old behavior. |
+| 00:51 | Start the iteration with a local requirement and configuration. |
+| 01:03 | Review the proposed design. At 01:34, check the two preset tasks. |
+| 02:05 | Confirm the local test handoff. |
+| 02:29 | Run the parcel scenario and check the original receipt. |
+| 02:53 | Enter your results and check that all nine automated tests and the manual check passed. |
+| 03:07 | Compare the full commit ID in `test-environment/candidate.txt` with the one shown for `app` before signing off locally. |
+| 03:21 | Review the diff and rerun the tests on a review branch in `return-desk`. |
+| 03:23 | [Connect your own project](#use-your-own-iteration-requirement). |
 
 ### Prepare the practice project
 
@@ -82,6 +86,8 @@ If your system uses `python3`, substitute it for `python`. Keep the terminal ope
 ![Cockpit showing the delivery workflow and candidate evidence](images/wms-dashboard.en.png)
 
 ## Use your own iteration requirement
+
+For model-generated plans, follow [the Qwen and Tencent setup](agents.md#plan-with-qwen-and-code-with-tencent). If you have an approved design and task plan, use the file-based setup below. Choose one approach.
 
 Run `python -B -m delivery_orchestrator init project-setup-full --full` from the cockpit root. Edit the generated files in `project-setup-full/`. The return exercise's adapter and tests are specific to its two Python files.
 

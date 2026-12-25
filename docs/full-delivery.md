@@ -16,6 +16,10 @@ Run the command below from the cockpit project root. Prepare Python 3.11 or late
 python -m delivery_orchestrator init project-setup-full --full
 ~~~
 
+Append `--agent` followed by `codebuddy`, `qwen`, `gemini`, `claude` or `codex` to set the default `executor`. To use a different agent for a particular repository, set its own `executor` under the corresponding entry in `repositories`. [Try a temporary project first](adapters.md#choose-a-coding-agent).
+
+Add `--planner-api qwen` to generate a planner configuration without local planning files. The `--agent-api` option selects an API file editor. See [agent and model APIs](agents.md).
+
 Edit the generated files in `project-setup-full/`.
 
 1. In `delivery.json`, register each local checkout under `repositories` with its development, test and release branches. For a single repository, keep its entry and update the repository IDs in the plan.

@@ -17,7 +17,7 @@ const fullLabels = {
     submit: "Confirm answer", repositoryLabel: "Repository", ledger: "Acceptance and follow-up",
     pendingPlan: "Slices appear here after the planner prepares a proposal.",
     test: "Test", release: "Release", buildEvidence: "Build verification", deployEvidence: "Deployment verification",
-    acceptanceEvidence: "Acceptance report", manual: "Manual check", deferred: "Deferred",
+    acceptanceEvidence: "Acceptance report", manual: "Awaiting manual check", deferred: "Deferred",
     passed: "Passed", simulatedFullTitle: "Trail park delivery",
     languageQuestion: "Which language should the visitor guide use first?",
     varianceQuestion: "How should a count variance be handled?",
@@ -119,8 +119,11 @@ function renderFullCards(cards) {
     choices.append(node("legend", pipelineCardTitle(card)));
     if (card.unit) choices.append(node("p", card.unit));
     if (card.case) {
+      const entry = current.state.ledger[card.case];
+      if (entry.status === "failed") form.dataset.state = "blocked";
+      choices.append(node("strong", fullCopy(entry.status) || copy(entry.status)));
       if (card.review_changed) choices.append(node("p", fullCopy("caseChanged")));
-      appendCaseDetails(choices, current.state.ledger[card.case]);
+      appendCaseDetails(choices, entry);
     }
     for (const [key, label] of Object.entries(card.options)) {
       const line = node("label", undefined, "decision-option");
@@ -174,6 +177,24 @@ function appendCaseDetails(parent, entry) {
   }
 }
 
+function evidenceStatus(state, phase) {
+  if (state.stage_evidence[phase]) return fullCopy("passed");
+  if (state.phase !== phase) return copy("pending");
+  const status = state.operation.status;
+  if (status === "external") return fullCopy("waitingExternal");
+  if (status === "failed" || status === "running") return copy(status);
+  if (status === "waiting") {
+    // A report can contain both failed cases and manual checks.
+    if (phase === "acceptance") {
+      const statuses = new Set(Object.values(state.ledger).map(entry => entry.status));
+      const open = ["failed", "manual", "deferred"].filter(key => statuses.has(key));
+      if (open.length) return open.map(key => fullCopy(key) || copy(key)).join(" · ");
+    }
+    return fullCopy("waitingOperator");
+  }
+  return copy("pending");
+}
+
 function renderFullEvidence(state) {
   const list = element("evidence");
   list.replaceChildren();
@@ -195,7 +216,7 @@ function renderFullEvidence(state) {
 
   const phases = {build_check: "buildEvidence", deploy_check: "deployEvidence", acceptance: "acceptanceEvidence"};
   for (const [phase, label] of Object.entries(phases)) {
-    appendEvidence(list, fullCopy(label), state.stage_evidence[phase] ? fullCopy("passed") : copy("pending"));
+    appendEvidence(list, fullCopy(label), evidenceStatus(state, phase));
   }
 
   const delegated = Object.entries(state.approvals).filter(([, item]) => item.authorized_by);

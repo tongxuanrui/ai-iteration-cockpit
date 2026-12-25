@@ -1,10 +1,38 @@
 # AI Iteration Cockpit · AI 自动化迭代驾驶舱
 
-**Turn an approved requirement into tested code ready for review. Trace the acceptance results back to the exact commits under review.**
+**Give your coding agents an approved requirement and get back a change your team can test and review.**
 
-AI Iteration Cockpit is an open-source scaffold for AI-assisted software delivery. Connect your Git project, planner, coding agent, and test commands. The cockpit schedules tasks in dependency order. Review the design, task scope, and acceptance results in a local dashboard. Fetch the candidate commit to inspect the diff. Keep the result local by default, or configure GitHub to open a pull request for human review and merge.
+This open-source delivery scaffold connects to your Git projects and test tools. It schedules work by dependency, checks which files changed, runs your tests and ties the results to the code under review. Your team decides what to merge.
 
-[Run offline](#run-the-demo) · [Follow the video](#a-return-parcel-arrives-before-the-request) · [Connect your project](#connect-your-own-repository) · [Verification](#compatibility-and-preview-status) · [简体中文](README.md)
+[Connect a project](#run-your-first-iteration-as-a-team) · [Supported tools](#which-tools-can-we-connect) · [Try it offline](#run-the-demo) · [Watch the walkthrough](#a-return-parcel-arrives-before-the-request) · [简体中文](README.md)
+
+## We already use WorkBuddy. What does the cockpit add?
+
+[WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/Overview) can plan and execute tasks. With the [project skill](docs/adapters.md#start-from-workbuddy-desktop), you can register requirements and check progress in chat. **Configure your delivery rules once in the cockpit and reuse them across iterations, even when you switch coding agents.**
+
+Suppose tests passed yesterday and an agent changed the code again today. Can you merge it? In the full workflow, the cockpit compares commit IDs. **A report for yesterday’s code stops delivery until the current revision has been verified.** [See the regression tests](tests/test_pipeline.py).
+
+## Which tools can we connect?
+
+For example, register a requirement in WorkBuddy. Once an operator starts the iteration, Qwen drafts a plan. After team review, Qwen Code edits the project. The cockpit runs your tests and checks the results. Your team decides what to merge.
+
+| Task | Options and setup guides |
+| --- | --- |
+| Submit and track work | [WorkBuddy desktop skill](docs/adapters.md#start-from-workbuddy-desktop), [local MCP client](docs/mcp.md) |
+| [Draft a plan](docs/agents.md#plan-with-qwen-and-code-with-tencent) | Alibaba Qwen, Tencent Hunyuan, DeepSeek, Kimi, GLM, Doubao, OpenAI GPT, Claude, Gemini |
+| [Edit code](docs/adapters.md#choose-a-coding-agent) | Tencent WorkBuddy Code (`codebuddy`), Qwen Code, Claude Code, Codex CLI, Gemini CLI. See also the [GitHub Copilot CLI example](docs/iteration-walkthrough.md#return-intake-with-github-copilot-cli). |
+| [Use apps and workflows](docs/agents.md#api-presets) | Tencent ADP, Bailian apps, Dify and Coze can return plans or edits to explicitly allowed files through the API contract. |
+| [Connect services](docs/agents.md#api-presets) | Ollama, services compatible with OpenAI Chat Completions, webhooks, TokenHub and SiliconFlow. |
+
+The [five CLI presets and 19 API options](docs/agents.md) include generic protocols and workflows. Bring your own access. Live verification varies by provider. A single operator runs the dashboard locally. Your team controls merges and releases.
+
+## Run your first iteration as a team
+
+1. **Pick one change.** A resubmitted expense claim must return to its original reviewer. Submitting it twice must create only one task. Include both conditions in the requirement.
+2. **Connect the project and its tests.** [Set the checkout, branch, coding agent and test command](#connect-your-own-repository). Use [basic verification](#start-with-basic-verification) with an existing plan or the [full workflow](docs/full-delivery.md#configure-a-delivery) with a model-backed planner.
+3. **Review the result.** Check the test results and confirm the original reviewer received one task. [Fetch and retest the code](#bring-a-locally-verified-commit-back-to-your-project) or [connect GitHub](#configure-full-delivery-or-github) to open a pull request for human review and merge.
+
+[Where it fits](#where-to-use-it) · [Follow the video](docs/iteration-walkthrough.md#return-intake-with-github-copilot-cli) · [Verification](#compatibility-and-preview-status)
 
 [![Compatibility tests](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -13,11 +41,11 @@ AI Iteration Cockpit is an open-source scaffold for AI-assisted software deliver
 
 A customer sends an item back before filing a return request. The old system refuses the parcel. The new requirement is to accept it now and link the request later. **Scanning twice must produce one receipt, and linking the request must preserve the original arrival time.**
 
-**Video · 3 min 29 s · Mandarin, 1080p** · [English instructions](docs/iteration-walkthrough.md#return-intake-with-github-copilot-cli) · [Download video](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4) · [Chinese subtitles](docs/media/return-intake.zh-CN.srt)
+**[Watch the walkthrough · 3 min 29 s · Mandarin, 1080p](docs/media/return-intake.zh-CN.mp4)** · [English instructions](docs/iteration-walkthrough.md#return-intake-with-github-copilot-cli) · [Chinese subtitles](docs/media/return-intake.zh-CN.srt)
 
-https://github.com/user-attachments/assets/d65887a7-dd06-4ddd-b7ac-5455efbc05eb
+00:00 Team setup · 00:09 Tool options · 00:16 Why verify the revision · 00:24 Copilot exercise · 02:29 Retest
 
-00:19 Prepare the project · 01:40 Hand off to testing · 02:04 Check the parcel · 02:59 Connect your project
+[![Video highlights. Open the team integration and Copilot walkthrough](docs/media/team-delivery-preview.gif)](docs/media/return-intake.zh-CN.mp4)
 
 1. **Review the design.** Start with the [approved requirement](examples/return-intake/requirement.md). Check that the proposed design preserves the original receipt.
 2. **Follow the changes.** The exercise specifies two files and their dependency. Copilot updates receipt handling first, then request matching. The cockpit integrates the verified changes into a candidate version.
@@ -27,7 +55,21 @@ To reproduce this exercise, install Python 3.11+ and Git, sign in to GitHub Copi
 
 ## Where to use it
 
-Use the cockpit with Git projects that have a test command. For example, resume an expense claim after a missing document arrives, or add an order status to both an API and a web app. An iteration can span one or more repositories.
+Use it for Git-based software projects with clear acceptance criteria. Here is how the team can verify the expense change from the first iteration.
+
+| Capability | How the expense project uses it |
+| --- | --- |
+| Task orchestration | Change the approval API first, then update the page that depends on the new status. Tasks can span one or more Git repositories. |
+| Commit-specific verification | Have the project tests check that a double submission creates just one task. In the full workflow, [provide the results and the commits tested](docs/full-delivery.md#supply-local-verification-reports). |
+| Human review | Ask a business reviewer to confirm the task went to the original approver. Changes to the acceptance criteria or candidate commits require fresh confirmation. |
+
+### When does the cockpit help if you already use a coding agent?
+
+A coding agent may be enough for a one-off edit. When every delivery requires checking the scope, approvals, and tested commits, you can configure those checks once and repeat them across iterations. Connect existing build and acceptance systems through [commands or Python plugins](docs/full-delivery.md#extend-the-workflow).
+
+For separate frontend and backend releases, the [full workflow](docs/full-delivery.md) checks each project’s commit and waits for missing build, deployment or acceptance reports.
+
+The dashboard runs locally for one operator. For a pilot, one person can run the cockpit while the team keeps its existing review and release process.
 
 ### What if a tool changes the code after review?
 
@@ -36,6 +78,12 @@ A [full workflow regression test](tests/test_pipeline.py) approves a limit of 20
 - **After approval but before verification**, a change requires another review before commit, even if the new code passes its tests. Approval for 200 does not cover 300.
 - **During or after verification**, a change to the proposed code stops the task and blocks the commit. Identify what changed the files and retry the task.
 - **Changing the acceptance criteria or candidate commits** invalidates the previous manual confirmation, even if the test case ID stays the same.
+
+**Verify these checks locally.** Run the tests below from the cockpit root with Python 3.11+ and Git. They use temporary repositories to check that the cockpit catches edits after approval and stale deployment reports. They require no model account and publish no code.
+
+~~~sh
+python -m unittest discover -s tests -p "test_pipeline.py" -v
+~~~
 
 ## Run the demo
 
@@ -140,7 +188,7 @@ python -m delivery_orchestrator init project-setup
 ~~~
 
 1. In `project-setup/delivery.json`, set `repo` to the local Git repository and `base` to an existing branch. Relative paths are resolved from the configuration file. Windows paths can use forward slashes in JSON.
-2. Configure the executor and verifier commands. The scaffold includes a Codex CLI example for an installed and authenticated CLI. Enter the actual repository test command in `verifier.command`. The token `{python}` invokes the same Python interpreter as the cockpit. [GitHub Copilot CLI example](docs/adapters.md#connect-github-copilot-cli)
+2. Configure the coding agent and tests. The default template uses a Codex command. Append a [CLI preset](docs/adapters.md#choose-a-coding-agent) such as `--agent qwen` or [choose a model or agent API](docs/agents.md). Enter the actual repository test command in `verifier.command`. The token `{python}` invokes the same Python interpreter as the cockpit. [GitHub Copilot CLI example](docs/adapters.md#connect-github-copilot-cli)
 3. Describe the change in `requirement.md`. In `plan.json`, give each slice a task, allowed paths and any `needs` dependencies. Slices with overlapping paths require an explicit dependency path.
 4. Start the iteration, approve the frozen plan and verified candidate in the dashboard, and inspect the resulting local handoff.
 
@@ -148,7 +196,7 @@ python -m delivery_orchestrator init project-setup
 python -m delivery_orchestrator run --config project-setup/delivery.json --plan project-setup/plan.json --requirement project-setup/requirement.md --title "My first iteration" --ui
 ~~~
 
-Before the first integration, confirm that your executor can save a file in a disposable Git repository. On Windows, an npm installation of Codex CLI can use the default `codex` command when `node.exe` is available. To select a specific installation, set the first item of `executor.command` to the executable's absolute path.
+Before the first integration, install and authenticate your CLI, then [test it in a disposable Git repository](docs/adapters.md#try-a-small-expense-routing-change). On Windows, npm installations require `node.exe`. To select a specific executable use `executor.command` in the default template or `executor.launcher` in an agent preset.
 
 ### Bring a locally verified commit back to your project
 
@@ -173,7 +221,7 @@ The dashboard is intended for one local operator. Configure trusted commands and
 
 ## Compatibility and preview status
 
-**Local verification** · [Revision `e4d7554`](https://github.com/tongxuanrui/ai-iteration-cockpit/commit/e4d755434c65398807c7a420cfa47a9a18171ee1) passed **27 tests** on Windows with Python 3.14. The suite uses local Git and simulated GitHub responses. It covers edits after approval, stale acceptance evidence, PR retries, and recovery after a restart.
+**Local verification** · 68 automated tests passed on Windows with Python 3.14. The [cross-provider test](tests/test_agent_api.py) runs checks in a temporary Git project. It simulates Qwen planning, Tencent ADP file edits, human approvals and external systems. [Repeat the test locally](docs/agents.md#before-a-trial).
 
 **Cross-platform checks** · [View GitHub Actions runs on main](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml?query=branch%3Amain). Each push schedules Python 3.11 and 3.14 tests on Windows, macOS, and Ubuntu.
 

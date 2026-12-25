@@ -16,6 +16,9 @@ def result_object(result) -> dict:
 
 
 def run_stage(config: dict, request: dict, directory: Path) -> dict:
+    if config["kind"] == "agent-api":
+        from .agent_api import plan_with_agent
+        return plan_with_agent(config, request)
     if config["kind"] == "plugin":
         return result_object(load_plugin(config, "run_stage").run_stage(request))
     if config["kind"] == "report-file":
@@ -40,7 +43,10 @@ def run_stage(config: dict, request: dict, directory: Path) -> dict:
 
 
 def check_driver(config: dict) -> None:
-    if config["kind"] == "command":
+    if config["kind"] == "agent-api":
+        from .agent_api import api_client
+        api_client(config, editing=False)
+    elif config["kind"] == "command":
         command(config)
     elif config["kind"] == "plugin":
         load_plugin(config, "run_stage")
