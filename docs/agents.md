@@ -1,6 +1,6 @@
 # Connect your team's agents
 
-[简体中文](agents.zh-CN.md) · [Home](../README.en.md) · [Full delivery](full-delivery.md)
+[简体中文](agents.zh-CN.md) · [Home](../README.en.md) · [Full delivery](full-delivery.md) · [Team pilot guide](pilot.md)
 
 For example, register a requirement from WorkBuddy to route resubmitted expenses to their original reviewer. Qwen drafts the design and tasks. After review, Tencent's coding CLI edits the project. The cockpit schedules tasks, checks changed paths, runs your tests and records the versions under review.
 

@@ -1,38 +1,41 @@
 # AI 自动化迭代驾驶舱 · AI Iteration Cockpit
 
-**让团队已有的 AI 助手按项目规则开发，把一份确认过的需求变成可复测、可评审的代码。**
+**用团队现有的 AI 编码助手，把已确认的需求变成可评审、可复测的代码。**
 
-企业可以用这套开源 **AI 研发员工脚手架** 搭建自己的研发流程。接入 Git 项目和测试工具后，驾驶舱按任务依赖调度编码助手，检查改动范围，运行测试，并记录审批结果和对应的代码版本。
+企业可以基于这套开源 **AI 研发员工脚手架** 搭建自己的研发流程。接入现有项目和测试工具，定义哪些文件可以改、哪些步骤需要人批准。驾驶舱按任务依赖调度助手，检查改动范围，运行测试并记录结果。
 
-[接入现有项目](#团队如何跑通第一轮迭代) · [查看支持的工具](#团队已有的工具怎么接) · [免账号试跑](#先跑一遍演示) · [看实操视频](#从一份退货需求看开发和验收) · [English](README.en.md)
+评审时，团队能查到**改了什么、测的是哪一版、哪些步骤已获批准**。默认交付本地 Git 提交。接入 GitHub 后，驾驶舱可以创建拉取请求（PR），由团队评审和合入。网页供一名负责人在本机操作。
+
+[企业试点指南](docs/pilot.zh-CN.md) · [可接入的工具](#团队已有的工具怎么接) · [接入自己的项目](#接入自己的-git-仓库) · [免账号演示](#先跑一遍演示) · [看视频](#从一份退货需求看开发和验收) · [English](README.en.md)
 
 ## 有了 WorkBuddy，为什么还要驾驶舱？
 
-[WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/Overview) 能拆解和执行任务。装好[配套技能](docs/adapters.zh-CN.md#从-workbuddy-桌面端发起迭代)后，你可以在对话里登记需求、查进度。**团队在驾驶舱里配置开发、审批和验收规则，换了编码助手也能沿用。**
+[WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/Overview) 能拆解和执行任务。装好[本项目的桌面技能](docs/adapters.zh-CN.md#从-workbuddy-桌面端发起迭代)后，可以在对话里登记需求、查进度。负责人启动本地驾驶舱后，开发、评审和验收就按项目配置推进。**换一个编码助手，团队仍然可以沿用同一套交付规则。**
 
-比如，昨天测试通过了，今天 AI 又改了代码。还能用昨天的报告交付吗？在完整流程中，驾驶舱会核对 Git 提交号。**报告和代码版本对不上，就暂停交付，等新版验证通过。** [查看回归测试](tests/test_pipeline.py)
+举个例子，退货页面和后台接口都改了。测试报告显示通过，后台测的却是上一版。完整流程会核对每个项目的 Git 提交号。**缺少报告时等待，版本不符时阻止交付。** 团队查清实际测试的版本，补做验证后再重试。[查看相关测试](tests/test_pipeline.py)
 
 ## 团队已有的工具怎么接
 
-比如，业务同事在 WorkBuddy 登记需求。负责人启动迭代，千问起草方案，团队审核后由 Qwen Code 改代码。驾驶舱调用项目测试，核对结果，团队决定是否合入。
+可以只接一个编码助手，沿用团队写好的任务计划。需要 AI 拆任务时，再接规划模型。例如，让千问读需求、拟方案，团队评审后由腾讯的 `codebuddy` 命令改代码。
 
 | 用途 | 可选工具与接入指南 |
 | --- | --- |
-| 登记需求、查进度 | [WorkBuddy 桌面技能](docs/adapters.zh-CN.md#从-workbuddy-桌面端发起迭代)、[本地 MCP 客户端](docs/mcp.zh-CN.md) |
-| [拟方案、拆任务](docs/agents.zh-CN.md#让千问规划腾讯助手开发) | 阿里千问、腾讯混元、DeepSeek、Kimi、智谱 GLM、豆包、OpenAI GPT、Claude、Gemini |
-| [在项目里改代码](docs/adapters.zh-CN.md#选择-ai-编码助手) | 腾讯 WorkBuddy Code（`codebuddy`）、Qwen Code、Claude Code、Codex CLI、Gemini CLI。另有 [GitHub Copilot CLI 示例](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮)。 |
-| [接智能体和工作流](docs/agents.zh-CN.md#可选-api) | 腾讯 ADP、阿里百炼应用、Dify、扣子。按约定返回方案或修改指定文件。 |
-| [接内部服务](docs/agents.zh-CN.md#连接自有服务) | Ollama、兼容 OpenAI Chat Completions 的服务、Webhook。也可接入 TokenHub 和硅基流动。 |
+| 登记和查询 | [WorkBuddy 桌面技能](docs/adapters.zh-CN.md#从-workbuddy-桌面端发起迭代)、[本地 MCP 客户端](docs/mcp.zh-CN.md) |
+| [方案规划](docs/agents.zh-CN.md#让千问规划腾讯助手开发) | 阿里千问、腾讯混元、DeepSeek、Kimi、智谱 GLM、豆包、OpenAI GPT、Claude、Gemini |
+| [代码开发](docs/adapters.zh-CN.md#选择-ai-编码助手) | [腾讯 WorkBuddy Code CLI](https://www.codebuddy.cn/docs/cli/)（`codebuddy`）、Qwen Code、Claude Code、Codex CLI、Gemini CLI。另有 [GitHub Copilot CLI 示例](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮)。 |
+| [智能体与工作流](docs/agents.zh-CN.md#可选-api) | 腾讯 ADP、阿里百炼应用、Dify、扣子。按约定返回方案或修改指定文件。 |
+| [模型服务](docs/agents.zh-CN.md#连接自有服务) | Ollama、兼容 OpenAI Chat Completions 的服务、Webhook。也可接入 TokenHub 和硅基流动。 |
 
-[5 个编码助手预设和 19 项 API 配置](docs/agents.zh-CN.md)包括通用协议和工作流。网页由一名负责人在本机操作。请用团队账号验证所选服务，项目尚未逐家完成线上联调。
+[5 个命令行助手预设和 19 项 API 配置](docs/agents.zh-CN.md)包含通用协议、应用和工作流。团队需自行开通所选工具，确认数据发送范围和费用。各项配置的[验证进度](#兼容性与首版状态)不同，尚未逐家完成线上联调。
 
 ## 团队如何跑通第一轮迭代
 
-1. **选一个小改动。** 比如，报销单补交发票后应回到原审批人，连点两次也只能生成一条待办。把这两条写进需求和验收标准。
-2. **接上项目和测试。** [配置项目路径、分支、编码助手和测试命令](#接入自己的-git-仓库)。已有任务计划可从[基础流程](#从基础验收开始)开始。需要模型拆任务，就用[完整流程](docs/full-delivery.zh-CN.md#接自己的仓库)。
-3. **核对这次改动。** 看测试是否通过、待办是否交给了原审批人。[取回代码复测](#取回本地验收通过的提交)，或[配置 GitHub](#配置完整交付和-github) 创建待人工合入的 Pull Request（PR）。
-
-[适用场景](#可以用在哪些项目) · [跟着视频做](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) · [验证记录](#兼容性与首版状态)
+| 你想先确认什么 | 准备什么，跑完看哪里 |
+| --- | --- |
+| [看懂流程](#先跑一遍演示) | 只需 Python 3.11+。用模拟数据体验审批、验收失败和重试，无需模型账号。 |
+| [验证已有编码助手](docs/adapters.zh-CN.md#用一条报销规则验证接入) | 另需 Git 和已登录的助手。用临时项目实际调用一次，看代码能否通过测试、原分支是否保持不变。可能产生费用。 |
+| [跟做视频里的退货需求](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) | 用 Git 和已登录的 Copilot CLI 完成改动。练习会跑 9 项自动测试，你再核对首次收件时间。 |
+| [试点自己的项目](docs/pilot.zh-CN.md) | 选一项低风险需求，准备有提交记录的 Git 项目、允许改动的文件和测试命令。取回同一版代码独立复测，记录人工耗时和返工。 |
 
 [![兼容性测试](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -55,21 +58,19 @@
 
 ## 可以用在哪些项目
 
-适合使用 Git 管理代码、有明确验收规则的软件项目。以开头的报销需求为例，看看团队怎么把业务规则变成可复测的结果。
+适合已有 Git 代码、能说清验收条件、需要反复协调开发和测试的团队。退货只是一个示例，换成自己的业务时，先选一个容易判断对错的改动。
 
-| 团队想复用的能力 | 在报销项目中怎么用 |
+| 项目中的需求 | 交付前怎么判断做对了 |
 | --- | --- |
-| 编排开发任务 | 先改审批接口，再让依赖这个接口的页面使用新状态。任务可以分布在一个或多个 Git 仓库。 |
-| 对照版本验收 | 用项目测试检查“重复提交只生成一条待办”，[把结果和对应的提交号一起交给驾驶舱](docs/full-delivery.zh-CN.md#本地核验报告怎样填写)。 |
-| 保留人工判断 | 由业务负责人核对待办是否交给原审批人。验收条件或候选提交变化时，要重新确认。 |
+| 费用报销单补交发票后重新送审 | 连点两次提交，原审批人只收到一条待办。 |
+| 会员到期后收回导出权限 | 过期账号看不到导出入口，直接调用接口也会被拒绝，有效会员仍能下载。 |
+| 订单服务增加退款状态，客服页面同步显示 | 先验证接口，再核对页面。若两个项目分开发布，报告要列出两边实际测试的版本。 |
 
 ### 已经有 AI 编码助手，还需要驾驶舱吗？
 
-偶尔改一个文件，直接使用编码助手就能完成。如果团队每次交付都要核对改动范围、审批记录和测试版本，可以把这些检查配置成可重复执行的流程。已有构建和验收系统可通过[命令或 Python 插件](docs/full-delivery.zh-CN.md#结构化适配器)接入。
+单次小改动用现有助手就能完成。团队经常要回答“哪一步需要确认”“上次测的代码后来改过吗”“中断后从哪里继续”时，可以把这些步骤和检查交给驾驶舱重复执行。已有构建和验收工具可以通过[命令或 Python 插件](docs/full-delivery.zh-CN.md#结构化适配器)接入。
 
-如果前端和后端分别发布，[完整流程](docs/full-delivery.zh-CN.md)会逐个核对两个项目的提交号。缺少构建、部署或验收报告时会等待。
-
-网页供本机单人操作。试点时可由一名负责人运行驾驶舱，团队沿用现有的评审和发布流程。
+本地记录可用来复盘决定和验证结果。需要实名审批、多人权限管理或生产发布审计时，请沿用企业现有系统。[查看试点边界与验收表](docs/pilot.zh-CN.md#扩大使用前要核对什么)
 
 ### 审批后代码又变了，原来的批准还有效吗？
 
@@ -87,7 +88,9 @@ python -m unittest discover -s tests -p "test_pipeline.py" -v
 
 ## 先跑一遍演示
 
-离线演示换了一个场景。仓储管理系统（WMS）里的库存数量和实际盘点结果对不上，你来决定如何处理差异，再看这条规则怎样进入方案和测试。演示使用模拟执行器和虚构数据，只需 **Python 3.11 或更高版本**，无需模型账号或业务系统。
+这是独立的模拟演示。想复现视频中的退货需求，请用[退货练习](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮)。
+
+仓储管理系统（WMS）里的库存数量和实际盘点结果对不上，你来决定如何处理差异，再看这条规则怎样进入方案和测试。演示使用模拟执行器和虚构数据，只需 **Python 3.11 或更高版本**，无需模型账号或业务系统。
 
 第一次使用时，先克隆仓库并进入项目目录。
 
@@ -155,15 +158,15 @@ flowchart TB
     E --> F["发布合入与生产签收"]
 ~~~
 
-| 编排机制 | 在项目里怎么用 |
+| 交付时要回答的问题 | 驾驶舱如何处理 |
 | --- | --- |
-| **计划与切片依赖** | 为本轮迭代固定需求、配置、切片计划和各仓库基线。独立切片可并行。有依赖的切片要等前置切片在相关仓库的执行单元全部完成。 |
-| **切片 SOP** | 按准备、执行、核验和提交的顺序推进，每次尝试使用隔离的 Git 工作区。可插入人工或工具检查，提交前核对改动范围和验收时的差异指纹。 |
-| **人工待拍板** | 方案评审、高风险切片、交付确认都可以通过网页处理。记录答复和证据，支持需要人工答复的适配器恢复原有会话。 |
-| **提交级证据** | 核对构建、部署和功能验收报告中的提交号，确认它们对应本轮各仓库的候选版本。缺少证据时等待，验收失败或仍有未解决项时阻塞发布。 |
-| **恢复与追溯** | 用 SQLite 保存迭代状态、决策和运行记录。重启后可以继续，失败切片可以在新工作区重试，对外交付请求会先核对已有结果。 |
+| 哪些任务能同时做？ | 每个任务（切片）都有允许改动的范围。独立任务可以并行，有依赖的任务会等前置任务在相关项目中全部完成。 |
+| 通过评审后又改了代码怎么办？ | 在独立 Git 副本里执行任务。提交前再核对改动范围和通过检查的那份差异，防止把后来改过的内容一并提交。 |
+| 哪些地方需要人决定？ | 在网页查看方案、处理高风险任务和交付确认。是否单独审批任务计划取决于[授权配置](docs/full-delivery.zh-CN.md#接自己的仓库)。 |
+| 测试结果能否用于这次发布？ | 逐个项目核对构建、部署和功能验收报告里的提交号。验收失败或仍有未解决项时，流程不会进入发布。 |
+| 中途退出怎么办？ | 本地 SQLite 保存状态和决定。可恢复原迭代，在新副本里重试失败任务，对外创建请求前先核对已有结果。 |
 
-完整流程会形成待人工合入的测试或发布请求。生产签收需要填写核验证据。详细的门禁、证据格式和适配器协议见[完整交付指南](docs/full-delivery.zh-CN.md)。
+默认在本地确认交付。启用 GitHub 后，团队分别合入测试和发布 PR。**构建、部署和业务测试由你接入的工具执行**，驾驶舱核对报告并记录签收。生产签收需要填写证据。[查看报告格式和交付步骤](docs/full-delivery.zh-CN.md#本地核验报告怎样填写)
 
 ## 接入自己的 Git 仓库
 
@@ -181,16 +184,16 @@ flowchart TB
 
 ### 从基础验收开始
 
-第一次接入可以先用默认的本地交付。以下命令在驾驶舱项目根目录执行。
+初次接入建议保留本地交付。先在驾驶舱项目根目录生成配置。`init` 只生成模板，里面的仓库路径是示例，测试命令留空，填好后再启动。
 
 ~~~sh
 python -m delivery_orchestrator init project-setup
 ~~~
 
-1. 在 `project-setup/delivery.json` 中设置目标仓库路径 `repo` 和已有基线分支 `base`。相对路径以配置文件所在目录为准，Windows 路径可在 JSON 中使用正斜杠。
+1. 在 `project-setup/delivery.json` 中设置目标仓库路径 `repo` 和本地已有的基线分支 `base`。本轮从该分支的提交开始，未提交的修改不会带入。相对路径以配置文件所在目录为准，Windows 路径可在 JSON 中使用正斜杠。
 2. 配置编码助手和测试命令。默认模板使用 Codex 命令。可在初始化命令末尾加 `--agent qwen` 等[编码助手选项](docs/adapters.zh-CN.md#选择-ai-编码助手)，也可[接入模型或智能体 API](docs/agents.zh-CN.md)。将 `verifier.command` 改为项目实际测试命令，`{python}` 表示启动驾驶舱的同一个 Python 解释器。 [GitHub Copilot CLI 接入示例](docs/adapters.zh-CN.md#接入-github-copilot-cli)
-3. 在 `requirement.md` 写需求，在 `plan.json` 填切片任务、允许修改的文件或目录，以及前置依赖 `needs`。重叠的改动范围需要有明确的依赖顺序。
-4. 启动迭代，到网页审批计划和验收通过的候选版本，然后核对本地交付记录。
+3. 把已确认的需求与验收标准保存到 `project-setup/requirement.md`。在 `project-setup/plan.json` 填切片任务、允许修改的文件或目录，以及前置依赖 `needs`。重叠的改动范围需要有明确的依赖顺序。
+4. 用下方命令启动，打开终端显示的本机地址。先核对范围并批准计划。测试通过后，按下一节取回代码复测，再决定是否批准候选版本。
 
 ~~~sh
 python -m delivery_orchestrator run --config project-setup/delivery.json --plan project-setup/plan.json --requirement project-setup/requirement.md --title "我的第一个迭代" --ui
@@ -200,16 +203,22 @@ python -m delivery_orchestrator run --config project-setup/delivery.json --plan 
 
 ### 取回本地验收通过的提交
 
-在驾驶舱目录运行 `python -m delivery_orchestrator status 迭代编号`。基础流程查看 `candidate.workspace` 与 `candidate.commit`。完整流程在 `candidates` 下按仓库查看工作区和提交。默认状态目录是 `.delivery`。如果启动时指定了 `--state-dir`，查询和恢复时也在子命令前传入同一路径。
+在驾驶舱目录运行 `python -m delivery_orchestrator status 迭代编号`。基础流程查看 `candidate.workspace` 与 `candidate.commit`。完整流程在 `candidates` 下按仓库查看工作区和提交。默认状态目录是 `.delivery`，它必须放在待修改的 Git 项目之外。如果启动时指定了 `--state-dir`，查询和恢复时也在子命令前传入同一路径。
 
-在对应的目标仓库目录打开终端，确认工作区干净，把候选提交取到一个新的评审分支。将下面的路径替换为状态里显示的候选工作区绝对路径。
+在目标仓库打开终端，先用 `git status` 确认工作区干净。把下面两个占位符换成状态中同一仓库的工作区绝对路径和完整提交号。
 
 ~~~sh
-git fetch "<候选工作区的绝对路径>" HEAD
+git fetch "<候选工作区的绝对路径>" "<完整候选提交号>"
+git rev-parse FETCH_HEAD
+~~~
+
+两条命令都成功，且输出的提交号与验收记录一致后，再新建评审分支。若分支名已占用，请换一个新名字。
+
+~~~sh
 git switch -c cockpit-review FETCH_HEAD
 ~~~
 
-可以在该分支查看差异并重跑项目测试。多仓库交付按仓库分别取回对应的候选提交。
+在该分支检查差异并重跑项目测试。多仓库交付时，分别取回各自的候选提交。
 
 ### 配置完整交付和 GitHub
 
@@ -223,7 +232,7 @@ git switch -c cockpit-review FETCH_HEAD
 
 **本地验证**　Windows、Python 3.14 下通过 68 项自动化测试。[跨厂商用例](tests/test_agent_api.py)用本机模拟服务返回千问的任务计划和腾讯 ADP 的文件改动，在临时 Git 项目中执行检查。审批和外部系统响应由测试模拟。可按[接入指南](docs/agents.zh-CN.md#试用前检查)复测。
 
-**跨平台验证**　[查看主分支的 GitHub Actions 记录](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml?query=branch%3Amain)。每次推送都会在 Windows、macOS 和 Ubuntu 上分别安排 Python 3.11、3.14 两组测试。
+**跨平台验证**　[提交 `1070405` 的六组检查](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/runs/51759937693)覆盖 Windows、macOS 和 Ubuntu 上的 Python 3.11、3.14。[查看主分支最新结果](https://github.com/tongxuanrui/ai-iteration-cockpit/actions/workflows/compatibility.yml?query=branch%3Amain)
 
 | GitHub 联调 | v0.1 预览版历史记录 |
 | --- | --- |

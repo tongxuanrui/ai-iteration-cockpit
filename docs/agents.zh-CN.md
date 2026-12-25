@@ -1,6 +1,6 @@
 # 接入团队已有的智能体
 
-[English](agents.md) · [项目首页](../README.md) · [完整交付](full-delivery.zh-CN.md)
+[English](agents.md) · [项目首页](../README.md) · [完整交付](full-delivery.zh-CN.md) · [企业试点指南](pilot.zh-CN.md)
 
 一份需求可以交给不同的工具分工。比如，业务同事在 WorkBuddy 里登记“补交发票后回到原审批人”。千问先提出方案和修改计划。团队确认以后，再由腾讯编码助手在指定项目里改代码。驾驶舱负责安排顺序、核对改动范围、运行团队已有的测试，并保留交付记录。
 

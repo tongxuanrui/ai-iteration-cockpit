@@ -1,6 +1,6 @@
 # How to take an iteration requirement through AI-assisted software delivery
 
-[简体中文](iteration-walkthrough.zh-CN.md) · [Project home](../README.en.md)
+[简体中文](iteration-walkthrough.zh-CN.md) · [Project home](../README.en.md) · [Team pilot guide](pilot.md)
 
 The first 24 seconds show how teams can connect [their existing agents](agents.md) and check the revision under test. Follow the [return intake exercise](#return-intake-with-github-copilot-cli) to change code with GitHub Copilot CLI, try the [offline warehouse demo](#start-the-offline-demo) with simulated agents, or [connect your own project](#use-your-own-iteration-requirement).
 

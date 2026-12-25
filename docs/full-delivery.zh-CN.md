@@ -1,6 +1,6 @@
 # 完整交付编排
 
-[English](full-delivery.md) · [多仓库切片计划契约](../spec/full-plan.schema.json)
+[English](full-delivery.md) · [多仓库切片计划契约](../spec/full-plan.schema.json) · [企业试点指南](pilot.zh-CN.md)
 
 ## 先跑离线示例
 
@@ -22,11 +22,13 @@ python -m delivery_orchestrator init project-setup-full --full
 
 想让模型生成方案时可同时加 `--planner-api qwen`。这种模板不生成规划文件，改为在 `planner` 中配置模型接口。也可以用 `--agent-api` 接入能按约定回传文件的智能体。[千问规划与腾讯智能体协作示例](agents.zh-CN.md)
 
-在生成的 `project-setup-full/` 中编辑这些文件。
+`init` 只生成配置模板。默认的 `app`、`data` 是示例项目，测试命令为空。启动前，在 `project-setup-full/` 中按以下步骤配置。
 
 1. 在 `delivery.json` 的 `repositories` 中登记每个本地仓库及其开发基线、测试目标分支和发布目标分支。如果本轮只涉及一个仓库，保留对应的条目，并同步修改计划里的仓库标识。
 2. 将 `executor` 配为已安装并通过登录验证的编码助手，将 `slice_verifier.command` 改为项目实际使用的切片测试命令。 [GitHub Copilot CLI 接入示例](adapters.zh-CN.md#接入-github-copilot-cli)
 3. 在 `requirement.md` 写需求。使用默认文件规划器时，编辑 `outline.md`、`questions.json`、`design.md` 和 `plan.example.json` 来提供方案与切片计划。模型生成的计划也只能引用已登记的仓库。
+
+**确认计划由谁批准。** 默认文件规划模板中，`workflow.delegate` 为 `["freeze_plan"]`，方案获批后可据此确认任务计划。要求单独评审计划时设为 `[]`。用 `--planner-api` 生成的新模板已设为 `[]`，无需填写 `plan.example.json`。高风险任务仍需人工确认。
 
 配置好后，在同一个终端启动迭代，按本地网页提示评审和验收。
 
@@ -36,11 +38,11 @@ python -m delivery_orchestrator run --config project-setup-full/delivery.json --
 
 可按团队习惯调整 `workflow.slice_sop` 和授权代办策略。仓库登记与 SOP 连同需求、初始分支提交固定在本次迭代。
 
-`plan.example.json` 是规划工具应返回的示例。切片可以覆盖多个仓库，同一个切片的两个仓库分别产生执行单元。切片之间的 `needs` 等待前置切片的全部单元完成。同仓库的后置切片继承依赖链上的提交。跨仓库代码按各自依赖顺序集成，各仓库独立生成候选提交。
+文件规划模板中的 `plan.example.json` 展示了任务计划的格式。切片可以覆盖多个仓库，同一个切片的两个仓库分别产生执行单元。切片之间的 `needs` 等待前置切片的全部单元完成。同仓库的后置切片继承依赖链上的提交。跨仓库代码按各自依赖顺序集成，各仓库独立生成候选提交。
 
-默认 `forge.kind=local` 用于本地核对候选提交和流程。GitHub 交付可设为 `{"kind":"github","repository":"OWNER/REPO"}`，需安装并认证 GitHub CLI，配置 Git HTTPS 认证，使用分开的测试和发布目标分支。框架创建 PR 并观察人工合入状态，保留候选提交和实际合入提交。其他代码托管可通过结构化插件接入。多仓库对外操作逐仓持久化，重试按迭代、环境、仓库和候选提交对账。
+默认 `forge.kind=local` 用于本地核对候选提交并记录人工确认，不会创建远程 PR 或部署应用。GitHub 交付可设为 `{"kind":"github","repository":"OWNER/REPO"}`，需安装并认证 GitHub CLI，配置 Git HTTPS 认证，使用分开的测试和发布目标分支。框架创建 PR 并观察人工合入状态，保留候选提交和实际合入提交。其他代码托管可通过结构化插件接入。多仓库对外操作逐仓持久化，重试按迭代、环境、仓库和候选提交对账。
 
-构建、部署和功能验收默认读取 `evidence` 目录下对应的结构化报告。仓库的 CI 或验收工具可以输出这些文件，字段见下面的表。报告尚未生成时会持续等待，已有报告仍必须匹配本轮所有候选提交。需要直接查询远端时，换成命令或插件适配器。
+构建、部署和功能验收默认读取 `evidence` 目录下对应的结构化报告。仓库的 CI 或验收工具可以输出这些文件，字段见下面的表。报告尚未生成时会持续等待，已有报告必须匹配本轮所有候选提交。版本不符时流程会报错。先核对流水线实际构建、部署和测试的版本，再补齐验证并重试。需要直接查询远端时，换成命令或插件适配器。
 
 GitHub 交付会[核对已有 PR](adapters.zh-CN.md#状态与恢复)。确认合入时，再核对仓库、PR 编号、来源分支、目标分支和候选提交。开放的 PR 继续等待，关闭未合入、改投其他分支或缺少有效合入提交号都会阻止流程推进。只有 GitHub 报告已合入并返回合入提交号，流程才会记下该仓库的合入结果。构建与部署工具还应记录实际使用的版本。
 

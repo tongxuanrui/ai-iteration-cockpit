@@ -1,6 +1,6 @@
 # 如何用 AI 研发员工脚手架交付一轮迭代需求
 
-[English](iteration-walkthrough.md) · [项目首页](../README.md)
+[English](iteration-walkthrough.md) · [项目首页](../README.md) · [企业试点指南](pilot.zh-CN.md)
 
 先看团队怎么把已有的 AI 工具接进开发和验收流程。前 24 秒介绍可选的分工，随后用 GitHub Copilot CLI 完成一次本地退货练习。想先看操作界面，可以直接跳到[离线演示](#启动离线演示)。接入自己的项目时，请按[项目接入步骤](#换成自己的项目)创建独立配置。
 

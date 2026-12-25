@@ -6,6 +6,7 @@ AI Iteration Cockpit is a Python scaffold for AI-assisted software delivery orch
 
 - For a runnable example, start with the offline WMS demo below.
 - For integration into an existing project, generate a scaffold in a separate configuration directory and select a workflow mode.
+- For a team pilot, see the [review and verification checklist](docs/pilot.md) or [中文试点指南](docs/pilot.zh-CN.md).
 - For framework changes, use the source map and run the compatibility suite.
 
 ## Run and test
@@ -28,7 +29,7 @@ To select a coding CLI, append `--agent PROVIDER` to either init command. See [a
 | Mode | Generate | Edit before running |
 | --- | --- | --- |
 | Single repository, schema 1 | `python -m delivery_orchestrator init project-setup` | Edit `delivery.json`, `requirement.md`, and `plan.json`. Set the target checkout, base branch, executor, and actual `verifier.command`. |
-| Full delivery, schema 2 (one or more repositories) | `python -m delivery_orchestrator init project-setup-full --full` | Edit `delivery.json`, the requirement, planner files, and `plan.example.json`. Register Git checkouts and branch targets, configure `slice_verifier.command`, and connect build, deployment, and acceptance evidence. |
+| Full delivery, schema 2 (one or more repositories) | `python -m delivery_orchestrator init project-setup-full --full` | Edit `delivery.json` and the requirement. With the file planner, edit the planning files including `plan.example.json`. With `--planner-api`, configure the provider instead. Register Git checkouts and branch targets, configure `slice_verifier.command`, and connect build, deployment, and acceptance evidence. |
 
 Pass `--plan` to `run` in schema 1. In schema 2, the planner adapter supplies the plan.
 
