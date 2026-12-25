@@ -64,7 +64,9 @@ main { width: min(100%, 1560px); min-width: 0; margin: 0 auto; padding: 0 clamp(
 #metric-action[data-active="true"] { color: var(--warning); }
 
 .workflow { margin: 18px 0; padding: 13px 17px 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
-.workflow h2, .panel h2 { margin: 0; font-size: 15px; font-weight: 665; }
+.workflow summary, .panel h2 { margin: 0; font-size: 15px; font-weight: 665; }
+.workflow summary { cursor: pointer; }
+.workflow summary::marker { color: var(--muted); }
 #steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); list-style: none; padding: 0; margin: 10px 0 0; }
 #steps li { position: relative; min-width: 0; padding: 0 5px 4px; text-align: center; color: var(--muted); font-size: 12px; }
 #steps li::before { position: absolute; content: ""; height: 1px; width: 100%; left: -50%; top: 10px; background: var(--border); }
@@ -94,7 +96,7 @@ main { width: min(100%, 1560px); min-width: 0; margin: 0 auto; padding: 0 clamp(
 .primary:disabled { opacity: .55; cursor: wait; }
 #evidence { margin: 0; }
 .evidence-row { display: grid; grid-template-columns: minmax(73px, 26%) minmax(0, 1fr); gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
-.evidence-row dt { color: var(--muted); font-size: 12px; }
+.evidence-row dt { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .evidence-row dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: 13px; }
 .evidence-row code { color: #c4d3f0; font-size: 11px; }
 
@@ -135,6 +137,9 @@ main { width: min(100%, 1560px); min-width: 0; margin: 0 auto; padding: 0 clamp(
   #navigation a > span:first-child { display: none; }
   main { padding-inline: 12px; }
   .topbar { min-height: 48px; }
+  .topbar p { display: none; }
+  .topbar-controls { width: 100%; flex-wrap: wrap; }
+  .topbar-controls .mode { margin-right: auto; }
   .hero { padding: 14px; gap: 12px; }
   .metrics { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .metrics > div { padding: 6px 8px; }
@@ -146,17 +151,22 @@ main { width: min(100%, 1560px); min-width: 0; margin: 0 auto; padding: 0 clamp(
 
 #steps.extended { row-gap: 9px; }
 #steps.extended li:nth-child(8)::before { display: none; }
-.decision-cards { display: grid; gap: 8px; }
+.demo-guide { margin: 0 0 12px; color: var(--text); line-height: 1.65; }
+.demo-guide a { display: inline-block; }
+.decision-cards { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 .decision-cards:not([hidden]) + .action:not([hidden]) { margin-top: 9px; }
 .full-card fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
-.full-card legend { margin-bottom: 7px; font-weight: 650; }
+.full-card legend { margin-bottom: 7px; font-weight: 650; overflow-wrap: anywhere; }
 .decision-option { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 5px; cursor: pointer; }
 .decision-option:has(input:checked) { border-color: #627bc1; background: #1b2944; }
 .decision-option input { accent-color: var(--accent); }
-.decision-note { display: grid; gap: 4px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+.decision-note { display: grid; gap: 4px; margin-top: 8px; color: var(--muted); font-size: 13px; }
+.decision-note:has(:required) span { color: var(--warning); }
+.decision-note textarea::placeholder { color: var(--muted); }
 .decision-note textarea { width: 100%; resize: vertical; border: 1px solid var(--border); border-radius: 5px; padding: 5px 7px; color: var(--text); background: var(--sidebar); font: inherit; }
 .job-status[data-status="waiting"] { background: #3e2b27; color: var(--warning); }
 .slice small.sop-progress { color: var(--success); }
+.candidate-ref code { display: block; }
 .candidate-ref a, .candidate-ref small { display: inline-block; margin: 3px 9px 0 0; }
 .empty-slices { margin: 0; text-align: left; }
 #design-artifacts details { padding: 8px 0; border-top: 1px solid var(--border); }
@@ -169,6 +179,7 @@ main { width: min(100%, 1560px); min-width: 0; margin: 0 auto; padding: 0 clamp(
 .ledger li p { margin: 4px 0; }
 
 @media (max-width: 690px) {
+  .evidence-row:has(.candidate-ref) { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   #steps.extended li:nth-child(8)::before { display: block; }
   #steps.extended li:nth-child(4n + 1)::before { display: none; }
 }

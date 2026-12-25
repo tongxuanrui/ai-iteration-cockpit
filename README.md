@@ -41,17 +41,19 @@
 
 ## 快速体验
 
-准备 **Python 3.11+**，无需模型账号。以下命令启动独立的库存盘点演示，使用虚构数据模拟开发、审批和验收。
+只需 **Python 3.11+**，无需模型账号。离线演示用虚构的库存数据模拟开发和验收。系统里记了 12 件，实际只有 11 件，你来决定差异怎么处理。
+
+**Windows** 可以[下载源码 ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main)，完整解压后双击 `start-demo.cmd`。也可以用 Git 从终端启动。
 
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
 cd ai-iteration-cockpit
-python -m delivery_orchestrator demo --full --ui --fail-first
+python -m delivery_orchestrator demo --full --ui
 ~~~
 
-也可以[下载源码 ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main)，解压后在项目根目录运行最后一行。系统使用 `python3` 时替换 `python`。
+已有源码时，进入包含 `delivery_orchestrator` 文件夹的目录，只运行最后一行。macOS 或 Linux 上可将 `python` 换成 `python3`。
 
-打开终端显示的本机地址，从「待拍板」开始。`--fail-first` 会让一个用例首次验收失败，方便练习重试。[查看完整操作步骤](docs/iteration-walkthrough.zh-CN.md#从需求走到交付完成)
+保持终端开启，从网页的「待拍板」开始。浏览器没打开时，访问终端显示的本机地址。[跟着提示完成第一次验收](docs/iteration-walkthrough.zh-CN.md#从需求走到交付完成)
 
 ![离线演示中，左侧处理待确认事项，右侧查看正在验收的代码版本](docs/images/wms-dashboard.zh-CN.png)
 

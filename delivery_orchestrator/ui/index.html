@@ -47,16 +47,17 @@
       </dl>
     </section>
 
-    <section class="workflow" aria-labelledby="workflow-label">
-      <h2 id="workflow-label" data-label="workflow">Delivery workflow</h2>
+    <details class="workflow" open>
+      <summary id="workflow-label" data-label="workflow">Delivery workflow</summary>
       <ol id="steps" aria-labelledby="workflow-label"></ol>
-    </section>
+    </details>
 
     <p id="error" class="error" role="alert" hidden></p>
 
     <div class="dashboard-grid">
       <section id="decisions" class="panel decisions" aria-labelledby="decisions-label">
         <div class="panel-heading"><h2 id="decisions-label" data-label="decisions">Decisions</h2><span id="decision-state" class="section-status"></span></div>
+        <p id="demo-guide" class="demo-guide" hidden></p>
         <div id="decision-cards" class="decision-cards" hidden></div>
         <div id="action" class="action">
           <h3 id="action-title"></h3>

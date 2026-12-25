@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .contracts import DeliveryError
 from .engine import Engine
-from .pipeline import PipelineEngine, advance_or_view
+from .pipeline import PipelineEngine, advance_or_view, decision_needs_note
 
 
 ASSETS = Path(__file__).with_name("ui")
@@ -23,6 +23,9 @@ def view(engine: Engine, run_id: str, token: str) -> dict:
     state, events = engine.store.view(run_id)
     state.pop("settings")
     state.pop("requirement")
+    for card in state.get("decisions", {}).values():
+        if card["status"] == "open":
+            card["note_options"] = [key for key in card["options"] if decision_needs_note(card, key)]
     for job in state["jobs"].values():
         job.pop("workspace", None)
     if state["candidate"]:

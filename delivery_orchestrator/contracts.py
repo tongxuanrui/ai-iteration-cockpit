@@ -96,11 +96,24 @@ def in_scope(path: str, scope: str) -> bool:
     return path == scope or path.startswith(scope + "/")
 
 
+def command_arguments(config: dict, field: str = "command") -> list[str]:
+    argv = config.get("command")
+    if not isinstance(argv, list) or not argv or not all(isinstance(arg, str) and arg for arg in argv):
+        hint = "Use the executable first and put each argument in its own item."
+        if field.endswith("verifier.command"):
+            hint = ('Use your project test command, e.g. ["{python}", "-m", "unittest", "tests.test_feature"]. '
+                    'Replace the example with your own test target and verify that the expected tests run.')
+        raise DeliveryError(f"Set {field} to a nonempty array of nonempty strings. {hint}")
+    return argv
+
+
 def adapter_config(value: Any, name: str, default: str | None = None) -> dict:
     if value is None and default:
         return {"kind": default}
     if not isinstance(value, dict) or not isinstance(value.get("kind"), str):
         raise DeliveryError(f"Expected an adapter object for {name}")
+    if value["kind"] == "command":
+        command_arguments(value, f"{name}.command")
     return value
 
 

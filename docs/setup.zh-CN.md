@@ -39,6 +39,10 @@ python -m delivery_orchestrator run --config project-setup/delivery.json --plan 
 
 第一次接入时，先安装并登录所选工具，在[临时 Git 项目里试跑](adapters.zh-CN.md#用一条报销规则验证接入)。Windows 上通过 npm 安装工具时，请确认 `node.exe` 可用。指定安装路径时，默认命令模板使用 `executor.command`，助手预设使用 `executor.launcher`。
 
+**第一次运行前，先确认测试能检出问题。** 在目标项目里手动跑一次团队现有的测试命令，核对实际执行的用例和数量。命令适配器以退出码判断结果。如果测试工具在没有找到用例时也返回成功，请把这种情况设为失败，再接入驾驶舱。
+
+如果启动时提示缺少本地分支，在对应项目中运行 `git branch --list`，核对 `delivery.json` 中报错的字段。完整流程的 `staging` 是示例名称。请填团队实际使用的本地测试分支，只有远程跟踪分支时需先在本地检出。
+
 ### 取回本地验收通过的提交
 
 在驾驶舱目录运行 `python -m delivery_orchestrator status 迭代编号`。基础流程查看 `candidate.workspace` 与 `candidate.commit`。完整流程在 `candidates` 下按仓库查看工作区和提交。默认状态目录是 `.delivery`，它必须放在待修改的 Git 项目之外。如果启动时指定了 `--state-dir`，查询和恢复时也在子命令前传入同一路径。

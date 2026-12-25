@@ -70,7 +70,7 @@ def parse_sop(value) -> list[dict]:
             raise DeliveryError(f"Invalid or repeated SOP step {step_id}")
         step = dict(id=step_id, kind=kind)
         if kind == "check":
-            step["adapter"] = structured(item.get("adapter"), f"slice_sop.{step_id}")
+            step["adapter"] = structured(item.get("adapter"), f"workflow.slice_sop[{len(steps)}].adapter")
         if kind == "manual":
             title = item.get("title", "Review this slice before proceeding")
             if not isinstance(title, str) or not title.strip():
@@ -142,27 +142,30 @@ def parse_pipeline_config(document: dict, location: Path, state_root: Path) -> d
         if state_root.resolve().is_relative_to(repo):
             raise DeliveryError("Use a state directory outside all registered repositories")
         used_paths.add(repo)
-        base = branch(entry.get("base", "main"), "base")
-        test = branch(entry.get("test_base", base), "test_base")
-        release = branch(entry.get("release_base", base), "release_base")
-        forge = adapter_config(entry.get("forge"), f"{repo_id}.forge", "local")
+        prefix = f"repositories.{repo_id}."
+        base = branch(entry.get("base", "main"), prefix + "base")
+        test = branch(entry.get("test_base", base), prefix + "test_base")
+        release = branch(entry.get("release_base", base), prefix + "release_base")
+        forge = adapter_config(entry.get("forge"), prefix + "forge", "local")
         if forge["kind"] not in ("local", "github", "plugin"):
             raise DeliveryError("Forge must be local, github or plugin")
         if forge["kind"] == "github" and test == release:
             raise DeliveryError("GitHub test and release targets must be distinct branches")
-        executor = adapter_config(entry.get("executor", document.get("executor")), "executor")
+        executor_key = prefix + "executor" if "executor" in entry else "executor"
+        verifier_key = prefix + "verifier" if "verifier" in entry else "slice_verifier"
+        executor = adapter_config(entry.get("executor", document.get("executor")), executor_key)
         if executor["kind"] == "structured":
-            structured(executor.get("driver"), "executor.driver")
+            structured(executor.get("driver"), executor_key + ".driver")
         normalized[repo_id] = {
             "repo": str(repo), "base": base, "test_base": test, "release_base": release, "forge": forge,
             "executor": executor,
-            "verifier": adapter_config(entry.get("verifier", document.get("slice_verifier")), "slice_verifier"),
+            "verifier": adapter_config(entry.get("verifier", document.get("slice_verifier")), verifier_key),
         }
     return {
         "repositories": normalized, "parallelism": parallel, "delegate": list(dict.fromkeys(raw_delegation)),
         "planner": localize_driver(structured(document.get("planner"), "planner", builtin="files"), "planner", location),
         "checks": {
-            phase: localize_driver(structured(checks.get(phase), phase, builtin="report-file"), phase, location)
+            phase: localize_driver(structured(checks.get(phase), f"checks.{phase}", builtin="report-file"), phase, location)
             for phase in CHECKS
         },
         "slice_sop": parse_sop(workflow.get("slice_sop", DEFAULT_SOP)),

@@ -159,8 +159,12 @@ class ProjectWorkspace:
                 GitHubPublisher(repo["forge"])
             elif repo["forge"]["kind"] == "plugin":
                 check_driver(repo["forge"])
+            GitWorkspace.check_branches(repo, f"repositories.{repo_id}.")
+
+        # Check every repository before cloning any. Freeze the actual commits as before.
+        for repo_id, repo in settings["repositories"].items():
             target = Path(repo["repo"])
-            baseline = self.git_workspace(repo_id).setup(repo)
+            baseline = self.git_workspace(repo_id).snapshot(repo)
             refs = {"base": baseline}
             for destination in ("test", "release"):
                 ref = repo[f"{destination}_base"]

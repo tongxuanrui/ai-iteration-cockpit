@@ -69,21 +69,32 @@ This separate warehouse management system (WMS) demo uses simulated agents and t
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
 cd ai-iteration-cockpit
-python -B -m delivery_orchestrator demo --full --ui --fail-first
+python -m delivery_orchestrator demo --full --ui
 ~~~
 
-If you already cloned the repository, open a terminal in its directory. Use `git pull` when you need to update the checkout. You can also [download the source ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main) and run the last command in the extracted project directory.
+If you already cloned the repository, open a terminal in its directory. Use `git pull` when you need to update the checkout. You can also [download the source ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main), extract it and find the directory containing both `README.md` and the `delivery_orchestrator` folder. Double-click `start-demo.cmd` on Windows or run the last command above.
 
 If your system uses `python3`, substitute it for `python`. Keep the terminal open and visit the printed `127.0.0.1` address if the browser does not open. The demo uses a built-in requirement, simulated execution, and simulated verification results.
 
-Keep the terminal running. Add `--no-browser` to prevent the browser from opening automatically. Omit `--full` to try the basic workflow. To resume after an interruption, run `python -m delivery_orchestrator serve ITERATION_ID` with the same state directory.
+Run `python -m delivery_orchestrator --version` to check both versions. If you see `No module named delivery_orchestrator`, check the working directory. To resume, run `python -m delivery_orchestrator serve ITERATION_ID` in the original directory, replacing `ITERATION_ID` with the value printed after `Iteration`.
+
+Add `--no-browser` to prevent the browser from opening automatically. Omit `--full` to try the basic workflow.
 
 ## Take the requirement through delivery
 
-1. **Clarify the requirement.** The example needs to record count variances, prevent duplicate submissions, and keep a record of how discrepancies were handled. Choose **Send to a supervisor for approval** in the decisions panel, then confirm that the design includes that rule.
+Choose an option and click **Confirm answer** on each card. On a narrow screen, expand **Delivery workflow** to see all the steps. The links in **Decisions** take you to the relevant panels.
+
+1. **Clarify the requirement.** The system lists 12 items, but you count 11. Choose **Send to a supervisor for approval** in the decisions panel, then confirm that the design includes that rule.
 2. **Review the design and plan.** Approve the design or follow the on-screen instructions to import a revision. Inspect the slices, allowed file paths, and dependencies. In this demo, freezing the plan is delegated under a recorded approval.
-3. **Execute and verify the changes.** Confirm each slice review and the simulated test handoff. Inspect the commit IDs and the results for build, deployment, and acceptance.
-4. **Handle acceptance and sign-off.** Choose **Retry** for the **Repeat submission guard** case to rerun its deliberately failed check. For **Variance disposition and audit review**, choose **Confirm manual evidence** and enter a demo note such as “The design calls for variance approval and an audit entry.” Submit both acceptance decisions to trigger the retry, then check that the repeated-submission case passes. Confirm the simulated release handoff and provide a sample sign-off note. The workflow ends at **Complete**.
+3. **Review the changes.** Review all four tasks as they appear. Approve each one separately.
+4. **Confirm the simulated test handoff.** Inspect the commit IDs and check the build and deployment results in **Candidate evidence**.
+5. **Verify the outcome.** The repeat submission check has passed. For **Variance disposition and audit review**, choose **Confirm manual evidence** and enter a note such as “The design calls for supervisor approval and an audit entry.”
+6. **Confirm the simulated release handoff.** Review the results in **Acceptance and follow-up**, then approve the handoff.
+7. **Sign off.** Choose **Approve** and enter a note such as “I checked the candidate versions and passing results.” At **Complete**, press `Ctrl+C` in the terminal to stop the demo. No code has been deployed.
+
+**Optional retry exercise**
+
+Start another run with `python -m delivery_orchestrator demo --full --ui --fail-first`. At step 5, choose **Retry** on the failed **Repeat submission guard** card. Submit the manual evidence on the other card as usual. The check runs again once both decisions are in. Look for the result under **Acceptance and follow-up**.
 
 ![Cockpit showing the delivery workflow and candidate evidence](images/wms-dashboard.en.png)
 

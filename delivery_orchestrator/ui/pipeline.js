@@ -14,6 +14,17 @@ const fullLabels = {
     requirementDigest: "Requirement snapshot", waitingOperator: "Awaiting decision",
     waitingExternal: "Awaiting external evidence", paused: "Paused", pause: "Pause",
     resume: "Resume", optionRequired: "Choose an answer", note: "Evidence or reason",
+    requiredNote: "Evidence or reason (required)", missingNote: "Enter the evidence or reason for this decision.",
+    guideOutline: "The system lists 12 items, but you counted 11. Choose who handles the difference, then confirm your answer.",
+    guideDesign: "Check that the design follows your decision and prevents duplicate submissions.",
+    guideBuild: "The demo splits the work into four tasks. Review each one as it appears.",
+    guideTest: "All four tasks are ready. Check the candidate versions before confirming the simulated test handoff.",
+    guideAcceptance: "Check how the difference is handled and recorded. Select “Confirm manual evidence” and describe what you checked.",
+    guideRetry: "This demo intentionally failed the duplicate check. Choose Retry on that card. The rerun waits for all open decisions.",
+    guideRelease: "Check the acceptance results before confirming the simulated release handoff.",
+    guideSignoff: "Enter what you checked to finish the demo. Nothing will be deployed.",
+    exampleManual: "Example for this demo only — I checked the variance rule and audit requirement.",
+    exampleSignoff: "Example for this demo only — I checked the candidate versions and test results.",
     submit: "Confirm answer", repositoryLabel: "Repository", ledger: "Acceptance and follow-up",
     pendingPlan: "Slices appear here after the planner prepares a proposal.",
     test: "Test", release: "Release", buildEvidence: "Build verification", deployEvidence: "Deployment verification",
@@ -29,7 +40,8 @@ const fullLabels = {
     defer: "Record for follow-up", retry: "Retry", both: "Both languages", en: "English", zh: "Chinese",
     signoffQuestion: "Sign off production verification", unitReview: "Review the implementation and checks",
     download: "Download", importDesign: "Import revised design", revisionHistory: "Design revisions",
-    delegatedApprovals: "Delegated approvals",
+    delegatedApprovals: "Delegated approvals", freeze_plan: "Freeze plan",
+    prepare_test_request: "Prepare test request", prepare_release_request: "Prepare release request",
     definitionVersion: "Case version",
     caseChanged: "The case or candidate changed. Check the current result before confirming.",
 
@@ -43,6 +55,17 @@ const fullLabels = {
     designPanel: "需求与技术方案", currentOutline: "需求大纲", requirementDigest: "需求快照",
     waitingOperator: "等待拍板", waitingExternal: "等待外部证据", paused: "已暂停", pause: "暂停",
     resume: "恢复", optionRequired: "请选择处理方式", note: "补充说明或证据",
+    requiredNote: "说明或证据（必填）", missingNote: "请填写你核对的结果或做出这个选择的原因。",
+    guideOutline: "系统里记了 12 件，实际只数到 11 件。选一种处理方式，再点「确认答复」。",
+    guideDesign: "先看看方案是否按你选的规则处理差异，再确认重复提交只会记一笔。",
+    guideBuild: "这次改动拆成了 4 个小任务，叫作切片。每完成一个，就在这里核对并答复。",
+    guideTest: "4 个任务都已完成。先核对即将送测的代码版本，再确认模拟合入。",
+    guideAcceptance: "核对方案里的差异处理和记录要求，选「确认人工验收证据」，写下你核对的结果。",
+    guideRetry: "本次练习故意让防重复提交检查失败。请在失败卡上选「重新检查」。所有卡片答复后才会重跑。",
+    guideRelease: "先核对验收结果，再确认模拟发布合入。",
+    guideSignoff: "写下你刚核对的结果，完成模拟签收。演示不会发布到生产环境。",
+    exampleManual: "例如，演示中已核对差异处理规则和审计记录要求。",
+    exampleSignoff: "例如，演示中已核对本次代码版本和验收通过记录。",
     submit: "确认答复", repositoryLabel: "仓库", ledger: "验收与延后项",
     pendingPlan: "切片计划生成后会在这里显示。",
     test: "测试", release: "发布", buildEvidence: "构建核验", deployEvidence: "部署核验",
@@ -57,7 +80,8 @@ const fullLabels = {
     defer: "记入延后项", retry: "重新检查", both: "中英双语", en: "英文", zh: "中文",
     signoffQuestion: "确认生产签收并填写证据", unitReview: "确认这个切片的实现和检查结果",
     download: "下载", importDesign: "导入修订版方案", revisionHistory: "方案版本",
-    delegatedApprovals: "授权代办",
+    delegatedApprovals: "授权代办", freeze_plan: "确认任务计划",
+    prepare_test_request: "准备测试请求", prepare_release_request: "准备发布请求",
     definitionVersion: "用例版本",
     caseChanged: "验收用例或候选版本已变化。请按当前要求重新核对。",
 
@@ -65,6 +89,39 @@ const fullLabels = {
 };
 const decisionDrafts = new Map();
 const fullCopy = (key) => fullLabels[language][key];
+
+function isInventoryDemo(state) {
+  return state.mode === "demo" && state.title === labels.en.wmsTitle;
+}
+
+function caseLabel(state, id) {
+  return isInventoryDemo(state) ? fullCopy(id) || id : id;
+}
+
+function renderDemoGuide(state, cards) {
+  const guide = element("demo-guide");
+  guide.hidden = true;
+  if (!isInventoryDemo(state) || !cards.length || state.paused) return;
+  const retry = cards.some(card => card.case === "duplicate-count-submit");
+  const steps = {
+    outline: ["guideOutline"],
+    design: ["guideDesign", "design-panel", fullCopy("designPanel")],
+    build: ["guideBuild", "slice-board", copy("slices")],
+    test_merge: ["guideTest", "candidate-panel", copy("evidence")],
+    acceptance: retry ? ["guideRetry"] : ["guideAcceptance", "design-panel", fullCopy("designPanel")],
+    release_merge: ["guideRelease", "ledger-panel", fullCopy("ledger")],
+    production_signoff: ["guideSignoff", "candidate-panel", copy("evidence")],
+  };
+  if (!steps[state.phase]) return;
+  const [hint, id, label] = steps[state.phase];
+  guide.replaceChildren(fullCopy(hint));
+  if (id) {
+    const link = node("a", label);
+    link.href = "#" + id;
+    guide.append(" ", link);
+  }
+  guide.hidden = false;
+}
 
 function pipelineCardTitle(card) {
   const known = {
@@ -74,9 +131,10 @@ function pipelineCardTitle(card) {
       : {}),
   };
   if (known[card.question]) return fullCopy(known[card.question]);
+  if (card.case && isInventoryDemo(current.state)) return caseLabel(current.state, card.case);
   if (language === "zh") {
     if (card.unit && card.review_changed) return "审批后代码有变化，请重新核对 · " + card.owner;
-    if (card.case) return "处理验收用例 · " + (fullCopy(card.case) || card.case);
+    if (card.case) return "处理验收用例 · " + card.case;
     if (card.question === "freeze-plan") return "确认冻结此切片计划";
     if (card.question === "test-merge") return "确认测试请求已合入";
     if (card.question === "release-merge") return "确认发布请求已合入";
@@ -133,20 +191,37 @@ function renderFullCards(cards) {
       input.value = key;
       input.required = true;
       input.checked = draft.option === key;
-      input.addEventListener("change", () => { draft.option = key; });
+      input.addEventListener("change", () => {
+        draft.option = key;
+        updateNote();
+      });
       const translated = card.action || card.unit || ["language", "variance-policy"].includes(card.question);
       line.append(input, node("span", translated ? fullCopy(key) || label : label));
       choices.append(line);
     }
 
-    const noteLabel = node("label", fullCopy("note"), "decision-note");
+    const noteLabel = node("label", undefined, "decision-note");
+    const caption = node("span");
     const note = node("textarea");
     note.maxLength = 2000;
     note.rows = 2;
     note.value = draft.note;
-    note.required = Boolean(card.note_required);
-    note.addEventListener("input", () => { draft.note = note.value; });
-    noteLabel.append(note);
+    function updateNote() {
+      note.required = Boolean(card.note_required || card.note_options?.includes(draft.option));
+      caption.textContent = fullCopy(note.required ? "requiredNote" : "note");
+      note.setCustomValidity(note.required && !note.value.trim() ? fullCopy("missingNote") : "");
+      note.placeholder = "";
+      if (isInventoryDemo(current.state)) {
+        if (card.case && draft.option === "confirm") note.placeholder = fullCopy("exampleManual");
+        if (card.action === "production_signoff") note.placeholder = fullCopy("exampleSignoff");
+      }
+    }
+    note.addEventListener("input", () => {
+      draft.note = note.value;
+      updateNote();
+    });
+    updateNote();
+    noteLabel.append(caption, note);
     const submit = node("button", fullCopy("submit"), "primary");
     submit.type = "submit";
     form.append(choices, noteLabel, submit);
@@ -221,14 +296,14 @@ function renderFullEvidence(state) {
 
   const delegated = Object.entries(state.approvals).filter(([, item]) => item.authorized_by);
   if (delegated.length) {
-    appendEvidence(list, fullCopy("delegatedApprovals"), delegated.map(([action]) => action).join(" · "));
+    appendEvidence(list, fullCopy("delegatedApprovals"), delegated.map(([action]) => fullCopy(action) || action).join(" · "));
   }
   const entries = Object.values(state.ledger);
   element("ledger-panel").hidden = entries.length === 0;
   element("ledger-label").textContent = fullCopy("ledger");
   element("ledger").replaceChildren(...entries.map((entry) => {
     const row = node("li");
-    row.append(node("strong", fullCopy(entry.id) || entry.id), node("span", fullCopy(entry.status) || copy(entry.status)));
+    row.append(node("strong", caseLabel(state, entry.id)), node("span", fullCopy(entry.status) || copy(entry.status)));
     appendCaseDetails(row, entry);
     if (entry.resolution) row.append(node("p", entry.resolution));
     return row;
@@ -250,8 +325,19 @@ function renderArtifacts(state) {
     const panel = node("details");
     const download = node("a", fullCopy("download"), "artifact-download");
     download.href = "/api/artifacts/" + name;
-    panel.append(node("summary", fullCopy(key)), node("pre", artifact.content), download);
-    if (state.phase === "outline" || state.phase === "design") panel.open = true;
+    panel.append(node("summary", fullCopy(key)));
+    if (language === "zh" && isInventoryDemo(state) && !artifact.source) {
+      if (name === "outline") {
+        panel.append(node("p", "演示要点　用虚构商品模拟少一件的情况，检查重复提交和差异处理记录。"));
+      } else {
+        const policy = Object.values(state.decisions).find(card => card.question === "variance-policy")?.answer;
+        if (policy) panel.append(node("p", "演示要点　" + fullCopy(policy.option)
+          + "。重复提交返回原结果，人工核对处理状态和审计记录。"));
+      }
+    }
+    panel.append(node("pre", artifact.content), download);
+    if (state.phase === "outline" || state.phase === "design"
+        || (isInventoryDemo(state) && state.phase === "acceptance" && name === "design")) panel.open = true;
     host.append(panel);
   }
   if (state.design_revisions.length) {
@@ -274,6 +360,10 @@ function renderArtifacts(state) {
 
 function renderPipeline(state, events) {
   const cards = Object.values(state.decisions).filter((card) => card.status === "open");
+  if (isInventoryDemo(state) && state.phase === "acceptance") {
+    // Both cards offer Retry. Put the intentionally failed check next to its instructions.
+    cards.sort((a, b) => Number(b.case === "duplicate-count-submit") - Number(a.case === "duplicate-count-submit"));
+  }
   const jobs = Object.values(state.jobs);
   const done = jobs.filter((job) => job.status === "done").length;
   const failed = state.operation.status === "failed" || jobs.some((job) => job.status === "failed");
@@ -317,6 +407,7 @@ function renderPipeline(state, events) {
   const decision = element("decision-state");
   decision.textContent = copy(pending ? "needsReview" : "noReview");
   decision.dataset.active = pending > 0;
+  renderDemoGuide(state, cards);
   renderFullCards(cards);
   const action = element("action");
   action.hidden = Boolean(cards.length) && !failed;

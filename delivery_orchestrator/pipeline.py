@@ -19,6 +19,10 @@ DELEGATION_ROOT = {
 }
 
 
+def decision_needs_note(card: dict, option: str) -> bool:
+    return bool(card.get("note_required")) or option in ("revise", "defer", "confirm")
+
+
 class PipelineEngine(Engine):
     def workspace(self, state: dict):
         return ProjectWorkspace(self.store, self.store.root / state["id"])
@@ -119,7 +123,7 @@ class PipelineEngine(Engine):
             card = run["decisions"].get(card_id)
             if not card or card["status"] != "open" or card["subject"] != subject or option not in card["options"]:
                 raise DeliveryError("The decision or its subject no longer matches")
-            if (card.get("note_required") or option in ("revise", "defer", "confirm")) and not note.strip():
+            if decision_needs_note(card, option) and not note.strip():
                 raise DeliveryError("Add a note to record the evidence or reason for this decision")
             unit = card.get("unit")
             if (unit and (run["phase"] != "build" or run["jobs"][unit]["execution_id"] != card.get("execution"))) or (

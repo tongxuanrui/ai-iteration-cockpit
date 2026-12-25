@@ -39,6 +39,10 @@ python -m delivery_orchestrator run --config project-setup/delivery.json --plan 
 
 Before the first integration, install and authenticate your CLI, then [test it in a disposable Git repository](adapters.md#try-a-small-expense-routing-change). On Windows, npm installations require `node.exe`. To select a specific executable use `executor.command` in the default template or `executor.launcher` in an agent preset.
 
+**Check that your test command detects failures before the first run.** Run the project's existing command manually and verify which tests ran and how many. The command adapter uses the exit code. If your runner succeeds when it finds no tests, configure it to fail on an empty suite before connecting it.
+
+If a local branch is missing, run `git branch --list` in the affected project and check the field named in the error against `delivery.json`. The full template uses `staging` as an example. Use your actual local test branch. If you only have a remote-tracking branch, check it out locally first.
+
 ### Bring a locally verified commit back to your project
 
 Run `python -m delivery_orchestrator status ITERATION_ID` from the cockpit directory. For basic verification, look for `candidate.workspace` and `candidate.commit`. For full delivery, find the checkout path and commit for each repository under `candidates`. The default state directory is `.delivery`. Keep it outside the target repository. If you started with `--state-dir`, pass the same path before the subcommand when checking or reopening the iteration.

@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-from .contracts import Candidate, DeliveryError, SliceRequest, fingerprint, in_scope
+from .contracts import Candidate, DeliveryError, SliceRequest, command_arguments, fingerprint, in_scope
 
 
 def process(argv: list[str], directory: Path, *, prompt=None, timeout=600) -> str:
@@ -37,10 +37,8 @@ def git(path: Path, *args: str) -> str:
 
 
 def command(config: dict) -> tuple[list[str], int]:
-    argv = config.get("command")
+    argv = command_arguments(config)
     timeout = config.get("timeout_seconds", 600)
-    if not isinstance(argv, list) or not argv or not all(isinstance(arg, str) and arg for arg in argv):
-        raise DeliveryError("A command adapter needs an array of executable and arguments")
     if type(timeout) is not int or not 1 <= timeout <= 86400:
         raise DeliveryError("timeout_seconds must be between 1 and 86400")
     tool = sys.executable if argv[0] == "{python}" else shutil.which(argv[0])
@@ -243,18 +241,33 @@ class GitWorkspace:
     def __init__(self, root: Path):
         self.root = root
 
-    def setup(self, settings: dict) -> str:
+    @staticmethod
+    def check_branches(settings: dict, prefix: str = "") -> None:
         source = Path(settings["repo"])
         if not source.is_dir():
-            raise DeliveryError("The configured source repository does not exist")
+            raise DeliveryError(f"The source directory configured in {prefix}repo does not exist")
         if not shutil.which("git"):
             raise DeliveryError("Install Git and add it to PATH to run a real repository")
+        refs = {field: f"refs/heads/{settings[field]}" for field in ("base", "test_base", "release_base")
+                if field in settings}
+        # A missing ref yields no match. Git failures must remain errors in their own right.
+        local = git(source, "for-each-ref", "--format=%(refname)", *refs.values()).splitlines()
+        for field, ref in refs.items():
+            if ref not in local:
+                raise DeliveryError(
+                    f"Local branch '{settings[field]}' for {prefix}{field} was not found. "
+                    f"Run git branch --list in the repository and set {prefix}{field} to an existing local branch."
+                )
+
+    def setup(self, settings: dict) -> str:
+        self.check_branches(settings)
+        return self.snapshot(settings)
+
+    def snapshot(self, settings: dict) -> str:
+        source = Path(settings["repo"])
         git(source, "check-ref-format", "--branch", settings["base"])
         clone = self.root / "source"
-        try:
-            git(source, "show-ref", "--verify", f"refs/heads/{settings['base']}")
-        except DeliveryError as exc:
-            raise DeliveryError(f"Cannot read local branch {settings['base']} from the configured repository") from exc
+        git(source, "show-ref", "--verify", f"refs/heads/{settings['base']}")
         self.clone(source, clone, f"refs/remotes/origin/{settings['base']}")
         return git(clone, "rev-parse", "HEAD")
 

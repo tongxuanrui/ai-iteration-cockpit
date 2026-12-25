@@ -5,7 +5,7 @@
 ## 先跑离线示例
 
 ~~~powershell
-python -m delivery_orchestrator demo --full --ui --fail-first
+python -m delivery_orchestrator demo --full --ui
 ~~~
 
 示例是一个虚构的 WMS 库位盘点迭代，覆盖仓储服务和仓储操作台两个代码仓库。先决定如何处理盘点差异，再走方案修订、切片 SOP、测试合入、构建与部署核验、发布和生产签收。网页的待拍板里选答案并确认。开启 `--fail-first` 时，有一个自动验收用例需要重试，一个人工用例需要填写核验结果。生产签收也需要填写证据。终端会显示迭代编号，重启时用 `serve 迭代编号` 恢复。

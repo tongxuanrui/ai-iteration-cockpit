@@ -7,6 +7,10 @@ import sys
 import time
 from pathlib import Path
 
+if __name__ == "__main__" and sys.version_info < (3, 11):
+    sys.exit("AI Iteration Cockpit requires Python 3.11 or later. Check your interpreter with python --version.")
+
+from . import __version__
 from .agent_cli import PROVIDERS, preset, probe
 from .contracts import DeliveryError, parse_config, parse_plan, read_json
 from .engine import Engine
@@ -76,13 +80,17 @@ def scaffold(directory: Path, full: bool = False, agent: str | None = None, *,
         print("List exact paths in executor.files. Only approved paths in the current task can be shared.")
     if full:
         (directory / "evidence").mkdir(exist_ok=True)
-        print("Edit the repository paths, planner inputs and slice verifier. Connect your real evidence sources.")
+        print("Edit delivery.json: set repositories, local base/test_base/release_base branches and slice_verifier.command.")
+        print("Set the planner inputs and connect your build, deployment and acceptance reports.")
     else:
-        print("Set the repository, the slice plan, and a real verification command before running.")
+        print("Edit delivery.json: set repo, base and verifier.command. Set tasks and allowed paths in plan.json.")
+    print("Replace requirement.md with the confirmed requirement. See docs/setup.md or docs/setup.zh-CN.md.")
 
 
 def parser() -> argparse.ArgumentParser:
     cli = argparse.ArgumentParser(prog="python -m delivery_orchestrator")
+    cli.add_argument("--version", action="version",
+                     version=f"AI Iteration Cockpit {__version__} (Python {sys.version.split()[0]})")
     cli.add_argument("--state-dir", type=Path, default=Path(".delivery"), help="Keep this outside the source repo")
     cmds = cli.add_subparsers(dest="command", required=True)
     init = cmds.add_parser("init", help="Generate editable config, plan and requirement")

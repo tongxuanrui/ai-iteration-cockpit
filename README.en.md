@@ -41,17 +41,19 @@ If you already have a task plan, start with one coding agent. Add a planning mod
 
 ## Quick start
 
-The offline demo needs **Python 3.11+** and no model account. It simulates development, review and acceptance with fictional inventory data. It runs independently of the Copilot returns exercise above.
+The offline demo needs **Python 3.11+** and no model account. It simulates development and acceptance with fictional inventory data. The system lists 12 items, but you count 11. You decide what happens next.
+
+**Windows** users can [download the source ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main), extract it and double-click `start-demo.cmd`. To start from a terminal with Git, run these commands.
 
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
 cd ai-iteration-cockpit
-python -m delivery_orchestrator demo --full --ui --fail-first
+python -m delivery_orchestrator demo --full --ui
 ~~~
 
-Or [download the source ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main), extract it and run the last line from the project root. Use `python3` if needed.
+Already have the source? Run just the last line in the directory containing the `delivery_orchestrator` folder. Use `python3` if needed on macOS or Linux.
 
-Open the local URL printed in the terminal. Start in **Decisions**. The `--fail-first` option deliberately fails one acceptance check so you can practice retrying it. [Follow the demo step by step](docs/iteration-walkthrough.md#take-the-requirement-through-delivery).
+Leave the terminal open and start in **Decisions**. If the browser does not open, visit the local URL printed in the terminal. [Follow the demo step by step](docs/iteration-walkthrough.md#take-the-requirement-through-delivery).
 
 ![Offline demo with pending decisions on the left and the revisions under review on the right](docs/images/wms-dashboard.en.png)
 

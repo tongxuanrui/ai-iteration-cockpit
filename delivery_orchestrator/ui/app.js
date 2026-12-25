@@ -68,6 +68,11 @@ const approvalKeys = { plan_review: "plan", candidate_review: "candidate" };
 const element = (id) => document.getElementById(id);
 const copy = (key) => labels[language][key];
 let language = navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+try {
+  const saved = sessionStorage.getItem("cockpit.language");
+  if (saved === "zh" || saved === "en") language = saved;
+} catch { /* Storage is optional in private browsing. */ }
+if (window.matchMedia("(max-width: 690px)").matches) document.querySelector(".workflow").open = false;
 let current;
 let sending = false;
 let refreshing = false;
@@ -333,6 +338,7 @@ element("action-button").addEventListener("click", async (event) => {
 
 element("locale").addEventListener("click", () => {
   language = language === "zh" ? "en" : "zh";
+  try { sessionStorage.setItem("cockpit.language", language); } catch { /* Continue without storage. */ }
   localize();
 });
 window.addEventListener("hashchange", activateNavigation);

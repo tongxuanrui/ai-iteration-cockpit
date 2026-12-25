@@ -14,7 +14,7 @@ AI Iteration Cockpit is a Python scaffold for AI-assisted software delivery orch
 Run these commands from the repository root. Use Python 3.11 or later for the demo. Use Git for real repository workflows and the test suite. Substitute `python3` on systems where that is the interpreter command.
 
 ~~~sh
-python -m delivery_orchestrator demo --full --ui --fail-first
+python -m delivery_orchestrator demo --full --ui
 python -m unittest discover -s tests -v
 ~~~
 

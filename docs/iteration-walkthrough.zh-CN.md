@@ -164,28 +164,34 @@ GitHub 合入后仍需提供构建、部署和功能验收报告。报告的 `ve
 ~~~sh
 git clone https://github.com/tongxuanrui/ai-iteration-cockpit.git
 cd ai-iteration-cockpit
-python -B -m delivery_orchestrator demo --full --ui --fail-first
+python -m delivery_orchestrator demo --full --ui
 ~~~
 
 如果你已经配置了 GitHub SSH，也可以用 `git clone git@github.com:tongxuanrui/ai-iteration-cockpit.git`。已经克隆过就直接进入项目目录，需要更新代码时再运行 `git pull`。你也可以把上面的命令交给能在本机运行终端命令的 AI 编码助手，并让它告诉你访问地址。
 
-使用 macOS 或 Linux 时，按系统需要将 `python` 换成 `python3`。没装 Git 时可 [下载源码 ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main)，在解压后的项目目录运行最后一行。
+没装 Git 时可[下载源码 ZIP](https://codeload.github.com/tongxuanrui/ai-iteration-cockpit/zip/refs/heads/main)。完整解压，进入同时包含 `README.md` 和 `delivery_orchestrator` 文件夹的那一层。Windows 上双击 `start-demo.cmd` 即可。macOS 或 Linux 上运行最后一行，按需将 `python` 换成 `python3`。
 
 保持终端运行。浏览器没自动打开时，复制终端实际打印的 `http://127.0.0.1:端口/` 地址打开。页面应显示 **WMS 库位盘点迭代**。如果界面是英文，可用右上角按钮切换中文。
 
-`--no-browser` 可关闭自动打开浏览器的行为。去掉 `--full` 可体验基础流程。中断后，在原状态目录下运行 `python -m delivery_orchestrator serve 迭代编号` 继续。
+启动遇到问题时，在上述目录运行 `python -m delivery_orchestrator --version`，会显示驾驶舱和 Python 的版本。如果提示 `No module named delivery_orchestrator`，先检查你所在的文件夹。中断后，回到原目录运行 `python -m delivery_orchestrator serve 迭代编号`，把编号换成之前终端里 `Iteration` 后的值。
+
+在启动命令末尾加 `--no-browser` 可关闭自动打开浏览器的行为。去掉 `--full` 可体验基础流程。
 
 ## 从需求走到交付完成
 
-每次选好选项后，都要点卡片下方的**确认答复**。要处理的卡片都在左侧**待拍板**。
+每次选好选项后，都要点卡片下方的**确认答复**。要处理的卡片都在**待拍板**。手机上可点「交付流程」展开全部步骤，点提示里的链接直接查看方案或验收结果。
 
 1. **澄清需求。** 在「发现盘点差异时，怎么处理？」卡片选**提交仓库主管审批**，再确认答复。
 2. **批准技术方案。** 到**需求与技术方案**查看主管审批规则，再回待拍板，在技术方案卡片选**批准**并提交。
 3. **逐项检查切片。** **切片编排**里可以看到拆出来的小任务和依赖。回待拍板，对四张「确认这个切片的实现和检查结果」卡片逐一选**批准**并提交。卡片会分批出现，直到四个切片都完成。
 4. **确认模拟测试合入。** 在「确认测试请求已合入」卡片选**批准**并提交。之后打开**候选版本证据**，查看这轮准备交付的提交号，以及构建、部署和功能验收状态。
-5. **处理两张验收卡。** 在「防止盘点结果重复提交」选**重新检查**并提交。在「核对差异处理结果与审计记录」选**确认人工验收证据**，填写「演示核验：已查看主管审批规则和审计记录要求」，再提交。两张卡都提交后系统才会重跑，往下滚到**验收与延后项**，等待用例显示已通过。
+5. **核对验收结果。** 防重复提交的自动检查已通过。剩下的一张卡请你核对差异处理和审计记录的要求。看过方案后，选**确认人工验收证据**，填写「演示中已核对主管审批和审计记录要求」，再提交。
 6. **确认模拟发布合入。** 在「确认发布请求已合入」选**批准**并提交。
-7. **完成模拟签收。** 在「确认生产签收并填写证据」选**批准**，填写「演示签收：已核对候选提交和验收通过状态」，再提交。页面上方显示**交付完成**后，可以回到终端按 `Ctrl+C` 退出。
+7. **完成模拟签收。** 在「确认生产签收并填写证据」选**批准**，填写「演示中已核对本次代码版本和验收通过记录」，再提交。页面上方显示**交付完成**后，可以回到终端按 `Ctrl+C` 退出。整个练习都在本机模拟，没有发布代码。
+
+**可选练习 · 验收失败后怎么重试**
+
+另开一轮 `python -m delivery_orchestrator demo --full --ui --fail-first`。第 5 步会出现两张卡。在标有「失败」的「防止盘点结果重复提交」卡上选**重新检查**并提交。另一张卡仍按第 5 步确认人工验收。两张都答复后，去「验收与延后项」看重试结果。
 
 ![从盘点需求到候选版本证据的驾驶舱](images/wms-dashboard.zh-CN.png)
 

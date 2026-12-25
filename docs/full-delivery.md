@@ -3,10 +3,10 @@
 [简体中文](full-delivery.zh-CN.md) · [Multi-repository plan contract](../spec/full-plan.schema.json) · [Team pilot guide](pilot.md)
 
 ~~~sh
-python -m delivery_orchestrator demo --full --ui --fail-first
+python -m delivery_orchestrator demo --full --ui
 ~~~
 
-The offline example delivers a fictional WMS cycle-count feature across a warehouse service and an operator console. Use the decisions panel to clarify the requirement, approve or revise the design, handle slice review, observe test and release handoff, handle automated and manual acceptance, and sign off production. Start the same iteration again with `serve ITERATION_ID`.
+The offline example delivers a fictional WMS cycle-count feature across a warehouse service and an operator console. Use the decisions panel to clarify the requirement, approve or revise the design, review slices, and confirm the simulated test and release handoffs. Manual acceptance and sign-off require a note. To practice retrying a failed check, append `--fail-first` when starting a new demo. Resume an existing iteration with `serve ITERATION_ID`.
 
 ## Configure a delivery
 
