@@ -56,7 +56,7 @@ The [exercise](../examples/check_agent.py) creates a temporary Git project and r
 python -m delivery_orchestrator init team-setup --agent codebuddy
 ~~~
 
-Set the repository path, base branch and `verifier.command` in `team-setup/delivery.json`. Add the confirmed requirement to `requirement.md` and specify tasks, allowed paths and dependencies in `plan.json`. Follow [basic verification](../README.en.md#start-with-basic-verification) with `team-setup` as the configuration directory.
+Set the repository path, base branch and `verifier.command` in `team-setup/delivery.json`. Add the confirmed requirement to `requirement.md` and specify tasks, allowed paths and dependencies in `plan.json`. Follow [basic verification](setup.md#start-with-basic-verification) with `team-setup` as the configuration directory.
 
 For design review, multiple repositories or staged acceptance, use `python -m delivery_orchestrator init team-full --full --agent codebuddy`. Follow the [full guide](full-delivery.md#configure-a-delivery) to configure repositories, planning, `slice_verifier.command` and evidence sources. The agent preset configures only the executor. The default planner reads files. Connect a model-backed planner separately to generate designs.
 

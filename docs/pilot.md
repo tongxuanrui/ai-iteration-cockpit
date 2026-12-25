@@ -75,7 +75,7 @@ python -m delivery_orchestrator status ITERATION_ID
 ~~~
 
 1. **Check the result.** Confirm `evidence.result` is `passed` and `evidence.commit` matches `candidate.commit`. This means the configured command succeeded. Check which tests actually ran.
-2. **Fetch the code.** Use `candidate.workspace` and `candidate.commit` to [create a local review branch](../README.en.md#bring-a-locally-verified-commit-back-to-your-project). Use an approved internal Git host for reviews on another machine. Share only the fields needed for review. The full status can include local paths and configuration.
+2. **Fetch the code.** Use `candidate.workspace` and `candidate.commit` to [create a local review branch](setup.md#bring-a-locally-verified-commit-back-to-your-project). Use an approved internal Git host for reviews on another machine. Share only the fields needed for review. The full status can include local paths and configuration.
 3. **Review the changes.** On the review branch, substitute the `baseline` value from `status` for `BASE_COMMIT` below. Confirm that HEAD matches `candidate.commit`, then review changed files and individual edits.
 
 ~~~sh
@@ -90,7 +90,7 @@ Rerun project tests on this branch. Repeat the agreed business checks and record
 
 - **Model-assisted planning.** Follow the [Qwen and Tencent example](agents.md#plan-with-qwen-and-code-with-tencent). Name the projects and modules in the requirement. The planner cannot browse the entire checkout. A new API planner template requires separate design and plan approvals. The default file planner allows plan approval to be delegated at design review. Set `workflow.delegate` to `[]` for separate approvals.
 - **Build, deployment and acceptance checks.** Have your pipeline supply [all three reports](full-delivery.md#supply-local-verification-reports). A missing report pauses progress. If versions differ, identify the revision actually tested, rebuild, redeploy and retest as needed, then retry with genuine results. Never relabel a report to make it pass.
-- **GitHub review.** [Configure the handoff](../README.en.md#configure-full-delivery-or-github). Full delivery requires separate test and release targets on GitHub. Your team merges the PRs. Keep the candidate, actual merge revision and deployment record. If merging creates a new commit, verify the deployed code in your pipeline.
+- **GitHub review.** [Configure the handoff](setup.md#configure-full-delivery-or-github). Full delivery requires separate test and release targets on GitHub. Your team merges the PRs. Keep the candidate, actual merge revision and deployment record. If merging creates a new commit, verify the deployed code in your pipeline.
 
 ## Pilot scorecard
 

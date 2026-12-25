@@ -34,7 +34,7 @@ python -B -m delivery_orchestrator --state-dir ../return-practice/state run --co
 4. 检查重扫后只有一条记录、错误关联被拒绝、首次收件时间仍为 09:15，最终关联 R-101。核对通过后，选择「确认人工验收证据」，把实际结果写进「补充说明或证据」。提交后查看**验收与延后项**，确认 10 项都已通过。
 5. 将测试目录的 `candidate.txt` 与网页提交号核对。依次批准「批准创建发布请求」和「确认发布请求已合入」。在「确认生产签收并填写证据」选「批准」，注明本地练习、核对的版本和结果，提交后等待「交付完成」。
 
-按 `Ctrl+C` 关闭服务。用 `python -B -m delivery_orchestrator --state-dir ../return-practice/state status 迭代编号` 查找 `candidates.app`。在 `../return-practice/return-desk/` 按[取回候选提交](../../README.md#取回本地验收通过的提交)新建评审分支，核对提交号，再运行 `git diff main...HEAD` 和 `python -B -m unittest -v`。
+按 `Ctrl+C` 关闭服务。用 `python -B -m delivery_orchestrator --state-dir ../return-practice/state status 迭代编号` 查找 `candidates.app`。在 `../return-practice/return-desk/` 按[取回候选提交](../../docs/setup.zh-CN.md#取回本地验收通过的提交)新建评审分支，核对提交号，再运行 `git diff main...HEAD` 和 `python -B -m unittest -v`。
 
 中断后可用 `python -B -m delivery_orchestrator --state-dir ../return-practice/state serve 迭代编号` 继续。重做练习时，请给 `prepare.py` 一个新目录，并同步替换后续命令里的路径。
 

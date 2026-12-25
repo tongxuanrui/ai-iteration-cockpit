@@ -58,7 +58,7 @@ python examples/check_agent.py codebuddy
 python -m delivery_orchestrator init team-setup --agent codebuddy
 ~~~
 
-在 `team-setup/delivery.json` 填好项目路径、分支和 `verifier.command`。把已确认的需求放在 `requirement.md`，在 `plan.json` 里填写任务、允许修改的路径和依赖。接着按[基础流程](../README.md#从基础验收开始)启动，记得把命令里的目录名改为 `team-setup`。
+在 `team-setup/delivery.json` 填好项目路径、分支和 `verifier.command`。把已确认的需求放在 `requirement.md`，在 `plan.json` 里填写任务、允许修改的路径和依赖。接着按[基础流程](setup.zh-CN.md#从基础验收开始)启动，记得把命令里的目录名改为 `team-setup`。
 
 要按需求评审方案、跨项目编排和验收，可以改用 `python -m delivery_orchestrator init team-full --full --agent codebuddy`。按[完整交付指南](full-delivery.zh-CN.md#接自己的仓库)填写代码仓库、规划器、`slice_verifier.command` 和各阶段报告来源。**选择编码助手只配置了执行器。** 默认规划器读取文件，需要自动生成技术方案时另接模型规划器。
 

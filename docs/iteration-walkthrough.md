@@ -10,7 +10,7 @@ A parcel arrives before the customer submits a return request. The old code reje
 
 Use Python 3.11+, Git and a signed-in GitHub Copilot CLI. This exercise calls Copilot to prepare a design, describe the tasks and edit real code in an isolated practice project. The example fixes the file scope and task order. The data is fictional. Test and release handoffs are local confirmations. They leave `main` unchanged and do not open a GitHub PR or deploy to production.
 
-[Download the 3 min 29 s Mandarin walkthrough](media/return-intake.zh-CN.mp4) · [Chinese subtitles](media/return-intake.zh-CN.srt)
+[Download the 3 min 29 s Mandarin walkthrough](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4) · [Chinese subtitles](media/return-intake.zh-CN.srt)
 
 With a local checkout, open `docs/media/return-intake.zh-CN.mp4`. The recording skips time spent waiting for the model. Expect different commit IDs, port numbers, and wording in your run.
 
@@ -60,7 +60,7 @@ Open the printed local URL, save the iteration ID and keep the terminal running.
    Check that a second scan leaves one receipt, an unrelated request is rejected and the final line still shows **09:15** and **R-101**. If these checks pass, choose **Confirm manual evidence**, enter what you observed under **Evidence or reason** and submit the card.
 4. **Finish the local handoff.** Check all ten cases under **Acceptance and follow-up**. Compare `../return-practice/test-environment/candidate.txt` with the candidate commit. Approve the release request, confirm the local release handoff, then sign off with a note identifying the local exercise and the version you checked.
 
-At **Complete**, press `Ctrl+C` to stop the server. To resume an interrupted run, use `python -B -m delivery_orchestrator --state-dir ../return-practice/state serve ITERATION_ID`. To inspect the code, run the same command with `status` in place of `serve`, find `candidates.app.workspace` and [fetch the candidate](../README.en.md#bring-a-locally-verified-commit-back-to-your-project) into a review branch in `../return-practice/return-desk/`. Verify the commit matches `candidates.app.commit`, then run `git diff main...HEAD` and `python -B -m unittest -v` there.
+At **Complete**, press `Ctrl+C` to stop the server. To resume an interrupted run, use `python -B -m delivery_orchestrator --state-dir ../return-practice/state serve ITERATION_ID`. To inspect the code, run the same command with `status` in place of `serve`, find `candidates.app.workspace` and [fetch the candidate](setup.md#bring-a-locally-verified-commit-back-to-your-project) into a review branch in `../return-practice/return-desk/`. Verify the commit matches `candidates.app.commit`, then run `git diff main...HEAD` and `python -B -m unittest -v` there.
 
 ## Start the offline demo
 
@@ -76,6 +76,8 @@ If you already cloned the repository, open a terminal in its directory. Use `git
 
 If your system uses `python3`, substitute it for `python`. Keep the terminal open and visit the printed `127.0.0.1` address if the browser does not open. The demo uses a built-in requirement, simulated execution, and simulated verification results.
 
+Keep the terminal running. Add `--no-browser` to prevent the browser from opening automatically. Omit `--full` to try the basic workflow. To resume after an interruption, run `python -m delivery_orchestrator serve ITERATION_ID` with the same state directory.
+
 ## Take the requirement through delivery
 
 1. **Clarify the requirement.** The example needs to record count variances, prevent duplicate submissions, and keep a record of how discrepancies were handled. Choose **Send to a supervisor for approval** in the decisions panel, then confirm that the design includes that rule.
@@ -84,6 +86,28 @@ If your system uses `python3`, substitute it for `python`. Keep the terminal ope
 4. **Handle acceptance and sign-off.** Choose **Retry** for the **Repeat submission guard** case to rerun its deliberately failed check. For **Variance disposition and audit review**, choose **Confirm manual evidence** and enter a demo note such as “The design calls for variance approval and an audit entry.” Submit both acceptance decisions to trigger the retry, then check that the repeated-submission case passes. Confirm the simulated release handoff and provide a sample sign-off note. The workflow ends at **Complete**.
 
 ![Cockpit showing the delivery workflow and candidate evidence](images/wms-dashboard.en.png)
+
+<details open>
+<summary>Requirements and technical design</summary>
+
+View and download the requirement outline and technical design.
+
+During design review, import a revised design and check its current version.
+
+![Requirement outline, technical design, and current design version](images/wms-design.en.png)
+
+</details>
+
+<details open>
+<summary>Cross-repository slice orchestration</summary>
+
+Independent service and console tasks can run in parallel. Dependent slices wait for their prerequisites.
+
+Each card shows its Git repository and allowed paths. Completed steps and the commit appear as they become available.
+
+![Four slices across two repositories grouped by dependency level](images/wms-slices.en.png)
+
+</details>
 
 ## Use your own iteration requirement
 

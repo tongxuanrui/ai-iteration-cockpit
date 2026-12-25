@@ -6,7 +6,7 @@ Use this entry point with a client that can launch a local [MCP stdio server](ht
 
 ## Configure once
 
-Prepare Python 3.11+, Git and a configured [basic project](../README.en.md#start-with-basic-verification) or [full workflow](full-delivery.md#configure-a-delivery). Review the target repositories, permitted paths, approvals and test commands. Enter the command and arguments in your client's MCP settings, replacing the example paths with absolute paths on your machine.
+Prepare Python 3.11+, Git and a configured [basic project](setup.md#start-with-basic-verification) or [full workflow](full-delivery.md#configure-a-delivery). Review the target repositories, permitted paths, approvals and test commands. Enter the command and arguments in your client's MCP settings, replacing the example paths with absolute paths on your machine.
 
 ~~~json
 {

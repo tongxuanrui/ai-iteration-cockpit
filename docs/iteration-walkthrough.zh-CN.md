@@ -6,7 +6,7 @@
 
 ## 视频教程
 
-**[企业接入与退货实操 · 3 分 29 秒 · 1080p](media/return-intake.zh-CN.mp4)** · [中文字幕](media/return-intake.zh-CN.srt) · [跟着视频做一轮](#跟着视频做一轮)
+**[下载企业接入与退货实操视频 · 3 分 29 秒 · 1080p](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4)** · [中文字幕](media/return-intake.zh-CN.srt) · [跟着视频做一轮](#跟着视频做一轮)
 
 下载了项目源码也可以直接打开 `docs/media/return-intake.zh-CN.mp4`。视频用原练习的录屏讲解，省略了等待模型运行的时间。你实际运行时的提交号、端口和方案文字会不同。
 
@@ -24,7 +24,7 @@
 | 02:29 | 在新终端运行退货场景 | 重复扫描只有一条记录，首次时间为 09:15，关联申请为 R-101 |
 | 02:53 | 在验收卡里填写实际结果 | 「验收与延后项」中 9 项自动测试和 1 项人工核对通过 |
 | 03:07 | 核对版本，再完成本地交接和签收 | 测试副本的 `candidate.txt` 和网页「候选版本证据」里的 `app` 提交号完全一致 |
-| 03:21 | [取回代码查看差异](../README.md#取回本地验收通过的提交) | 在 `return-desk` 的评审分支复测，`main` 保持不变 |
+| 03:21 | [取回代码查看差异](setup.zh-CN.md#取回本地验收通过的提交) | 在 `return-desk` 的评审分支复测，`main` 保持不变 |
 | 03:23 | [换成自己的项目](#换成自己的项目) | 先在本地复测。接入 GitHub 后可创建待审 PR |
 
 ## 跟着视频做一轮
@@ -78,7 +78,7 @@ python -B -m delivery_orchestrator --state-dir ../return-practice/state run --co
 3. **记录核对结果。** 重扫后应只有一条收件记录，误选其他申请会被拒绝。最后一行应显示首次收件时间仍为 **09:15**，关联的是 **R-101**。核对无误后，选「确认人工验收证据」，把实际结果填入「补充说明或证据」并确认。到**验收与延后项**看 9 项自动测试和 1 项人工核对是否全部通过。
 4. **完成本地交接。** 核对 `../return-practice/test-environment/candidate.txt` 与网页上的 `app` 提交号一致。依次批准「批准创建发布请求」和「确认发布请求已合入」。在「确认生产签收并填写证据」卡片选「批准」，写明本次仅核对了本地练习、实际核对的版本和结果，再确认答复。
 
-看到「交付完成」后可按 `Ctrl+C` 关闭服务。想检查代码差异，运行 `python -B -m delivery_orchestrator --state-dir ../return-practice/state status 迭代编号`，找到 `candidates.app.workspace` 和 `candidates.app.commit`。按[取回候选提交](../README.md#取回本地验收通过的提交)在 `../return-practice/return-desk/` 建立评审分支。切换到该分支并核对提交号后，在练习项目目录运行 `git diff main...HEAD` 和 `python -B -m unittest -v`。
+看到「交付完成」后可按 `Ctrl+C` 关闭服务。想检查代码差异，运行 `python -B -m delivery_orchestrator --state-dir ../return-practice/state status 迭代编号`，找到 `candidates.app.workspace` 和 `candidates.app.commit`。按[取回候选提交](setup.zh-CN.md#取回本地验收通过的提交)在 `../return-practice/return-desk/` 建立评审分支。切换到该分支并核对提交号后，在练习项目目录运行 `git diff main...HEAD` 和 `python -B -m unittest -v`。
 
 ## 换成自己的项目
 
@@ -173,6 +173,8 @@ python -B -m delivery_orchestrator demo --full --ui --fail-first
 
 保持终端运行。浏览器没自动打开时，复制终端实际打印的 `http://127.0.0.1:端口/` 地址打开。页面应显示 **WMS 库位盘点迭代**。如果界面是英文，可用右上角按钮切换中文。
 
+`--no-browser` 可关闭自动打开浏览器的行为。去掉 `--full` 可体验基础流程。中断后，在原状态目录下运行 `python -m delivery_orchestrator serve 迭代编号` 继续。
+
 ## 从需求走到交付完成
 
 每次选好选项后，都要点卡片下方的**确认答复**。要处理的卡片都在左侧**待拍板**。
@@ -186,5 +188,27 @@ python -B -m delivery_orchestrator demo --full --ui --fail-first
 7. **完成模拟签收。** 在「确认生产签收并填写证据」选**批准**，填写「演示签收：已核对候选提交和验收通过状态」，再提交。页面上方显示**交付完成**后，可以回到终端按 `Ctrl+C` 退出。
 
 ![从盘点需求到候选版本证据的驾驶舱](images/wms-dashboard.zh-CN.png)
+
+<details open>
+<summary>需求与技术方案</summary>
+
+可查看并下载需求大纲和技术方案。
+
+方案评审期间，可以导入修订版并查看当前方案版本。
+
+![需求大纲、技术方案与当前方案版本](images/wms-design.zh-CN.png)
+
+</details>
+
+<details open>
+<summary>跨仓库切片编排</summary>
+
+服务端和操作台的独立任务可以并行。有依赖的切片要等前置任务完成。
+
+卡片显示所属 Git 仓库和允许改动的路径，执行后可查看已完成步骤及提交号。
+
+![两个仓库的四个切片按两层依赖展示](images/wms-slices.zh-CN.png)
+
+</details>
 
 接下来可以[跟着视频做一轮退货练习](#跟着视频做一轮)，或[接入自己的项目](#换成自己的项目)。
