@@ -29,12 +29,13 @@ The full workflow checks the commit ID for every project. It waits for missing r
 
 If you already have a task plan, start with one coding agent. Add a planning model when you want it to draft the design and break down the work.
 
-| Task | Options |
-| --- | --- |
-| Submit work and check progress | WorkBuddy desktop, local MCP clients |
-| Plan the change | Qwen, Hunyuan, DeepSeek, Kimi, GLM, Doubao, GPT, Claude, Gemini |
-| Edit code | Tencent WorkBuddy Code CLI, Qwen Code, Claude Code, Codex CLI, Gemini CLI, plus a Copilot CLI example |
-| Connect services | Tencent ADP, Bailian apps, Dify, Coze, Ollama, OpenAI Chat Completions-compatible APIs and webhooks |
+<table>
+  <tr><th width="104">Task</th><th>Options</th></tr>
+  <tr><td>Intake</td><td>WorkBuddy desktop, local MCP clients</td></tr>
+  <tr><td>Planning</td><td>Qwen, Hunyuan, DeepSeek, Kimi, GLM, Doubao, GPT, Claude, Gemini</td></tr>
+  <tr><td>Coding</td><td>WorkBuddy Code, Qwen Code, Claude Code, Codex CLI, Gemini CLI, <a href="docs/adapters.md#connect-github-copilot-cli">Copilot example</a></td></tr>
+  <tr><td>Services</td><td>Tencent ADP, Bailian apps, Dify, Coze, Ollama, webhooks, <a href="docs/agents.md#api-presets">compatible APIs</a></td></tr>
+</table>
 
 [Integration guide and verification coverage](docs/agents.md) for five CLI presets and 19 API options. Bring your own service access. Some integrations have only been tested with simulated responses.
 

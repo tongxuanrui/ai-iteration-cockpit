@@ -21,7 +21,7 @@
 2. **执行任务**　按示例预设的顺序，驾驶舱先让 Copilot 改收件逻辑，再改关联逻辑，最后跑 9 项自动测试。
 3. **复测结果**　09:15 收件，09:40 重扫。补关联后，只有一条收件记录，首次收件时间仍是 **09:15**。
 
-完整交付流程会核对每个项目的 Git 提交号。缺少测试报告时，驾驶舱会等待。如果报告对应的是旧代码，就会阻止交付。
+完整流程按 Git 提交号核对测试报告。缺少报告时，驾驶舱会等待。版本不符时，驾驶舱会阻止交付。
 
 [跟做教程](docs/iteration-walkthrough.zh-CN.md#跟着视频做一轮) · [下载视频（3 分 29 秒）](https://github.com/tongxuanrui/ai-iteration-cockpit/raw/refs/heads/main/docs/media/return-intake.zh-CN.mp4) · [中文字幕](docs/media/return-intake.zh-CN.srt)
 
@@ -29,12 +29,13 @@
 
 已有任务计划时，先接一个编码助手就能开始。需要 AI 拟方案、拆任务时，再选规划模型。
 
-| 用途 | 可选工具 |
-| --- | --- |
-| 需求与进度 | WorkBuddy 桌面端、支持本地 MCP 的客户端 |
-| 方案与计划 | 千问、混元、DeepSeek、Kimi、智谱 GLM、豆包、GPT、Claude、Gemini |
-| 修改代码 | 腾讯 WorkBuddy Code CLI、Qwen Code、Claude Code、Codex CLI、Gemini CLI，另有 Copilot CLI 示例 |
-| 应用与服务 | 腾讯 ADP、阿里百炼应用、Dify、扣子、Ollama、兼容 OpenAI Chat Completions 的接口和 Webhook |
+<table>
+  <tr><th width="104">用途</th><th>可选工具</th></tr>
+  <tr><td>需求登记</td><td>WorkBuddy 桌面端、支持本地 MCP 的客户端</td></tr>
+  <tr><td>任务规划</td><td>阿里千问、腾讯混元、DeepSeek、Kimi、智谱 GLM、豆包、GPT、Claude、Gemini</td></tr>
+  <tr><td>修改代码</td><td>WorkBuddy Code、Qwen Code、Claude Code、Codex CLI、Gemini CLI、<a href="docs/adapters.zh-CN.md#接入-github-copilot-cli">Copilot 示例</a></td></tr>
+  <tr><td>服务接入</td><td>腾讯 ADP、阿里百炼、Dify、扣子、Ollama、Webhook、<a href="docs/agents.zh-CN.md#连接自有服务">兼容接口</a></td></tr>
+</table>
 
 项目提供 [5 个命令行助手预设和 19 项 API 配置](docs/agents.zh-CN.md)。部分接口仅做过模拟验证，试点前请用团队账号联调。
 
